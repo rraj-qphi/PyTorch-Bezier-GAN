@@ -7,6 +7,7 @@ import matplotlib.pyplot as plt
 from bezierGan.gan import *
 from utils import *
 from plot_samples import *
+from bezierGan.data_setup import create_dataloader
 
 
 if __name__ == "__main__":
@@ -32,3 +33,9 @@ if __name__ == "__main__":
                  c='k',
                  fname='./data/samples')
     print("Training samples plotted as svg.......")
+
+    # create training dataloader
+    #data_loader, X_shape = create_dataloader(data_dir='./data/', 
+    #                                         file_name='airfoil_interp.npy')
+
+    #len(data_loader), type(X_shape)
