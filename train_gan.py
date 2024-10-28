@@ -1,0 +1,32 @@
+import torch
+import torch.nn as nn
+import torch.nn.functional as F
+import numpy as np
+import matplotlib.pyplot as plt
+
+from bezierGan.gan import *
+from utils import *
+from plot_samples import *
+
+
+if __name__ == "__main__":
+    
+    # load data
+    data_fname = './data/airfoil_interp.npy'
+    X = np.load(data_fname)
+
+    # Visualize the data
+    print("Plotting training samples.......")
+    samples = X[np.random.choice(range(X.shape[0]), size=36)]
+
+    plot_samples(Z=None,
+                 X=samples,
+                 scale=1.0,
+                 points_per_axis=None,
+                 scatter=False,
+                 symm_axis=None,
+                 lw=1.2,
+                 alpha=0.7,
+                 c='k',
+                 fname='./data/samples')
+    print("Training samples plotted as svg.......")
