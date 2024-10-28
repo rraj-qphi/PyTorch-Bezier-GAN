@@ -18,6 +18,8 @@ if __name__ == "__main__":
     # Visualize the data
     print("Plotting training samples.......")
     samples = X[np.random.choice(range(X.shape[0]), size=36)]
+    # to plot just 1 sample
+    #samples = X[np.random.choice(range(X.shape[0]), size=1)]
 
     plot_samples(Z=None,
                  X=samples,
