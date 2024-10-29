@@ -8,7 +8,7 @@ from bezierGan.gan import *
 from utils import *
 from plot_samples import *
 from data_setup import create_dataloader
-import Airfoil
+#import Airfoil
 
 
 if __name__ == "__main__":
@@ -23,20 +23,20 @@ if __name__ == "__main__":
     # to plot just 1 sample
     #samples = X[np.random.choice(range(X.shape[0]), size=1)]
 
-    plot_samples(Z=None,
-                 X=samples,
-                 scale=1.0,
-                 points_per_axis=None,
-                 scatter=False,
-                 symm_axis=None,
-                 lw=1.2,
-                 alpha=0.7,
-                 c='k',
-                 fname='./data/samples')
+    # #plot_samples(Z=None,
+    #              X=samples,
+    #              scale=1.0,
+    #              points_per_axis=None,
+    #              scatter=False,
+    #              symm_axis=None,
+    #              lw=1.2,
+    #              alpha=0.7,
+    #              c='k',
+    #              fname='./data/samples')
     print("Training samples plotted as svg.......")
 
     # create training dataloader
-    data_loader, X_shape = create_dataloader(data_dir='./data/', 
+    data_loader, X_shape = create_dataloader(data_dir='data', 
                                              file_name='airfoil_interp.npy')
 
     #len(data_loader), type(X_shape)

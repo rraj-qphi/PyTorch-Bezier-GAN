@@ -9,7 +9,7 @@ import os
 from torch.utils.data import DataLoader
 import torch
 
-import Airfoil
+from Airfoil import Airfoil
 
 
 BATCH_SIZE = 256
@@ -38,15 +38,19 @@ def create_dataloader(data_dir: str,
                                                  batch_size=32,
                                                  num_workers=4)
     """
-    train_dataset = Airfoil(data_dir='./data/',
-                            file_name='airfoil_interp.npy')
+    train_dataset = Airfoil(data_dir=data_dir,
+                            file_name=file_name)
+    
+    print("---------Printing data loader----------------")
+    print(train_dataset)
+    print("---------Done Printing data loader----------------")
     
     X_shape = (train_dataset[0].shape)
     
     train_dataloader = DataLoader(
         train_dataset,
-        batch_size=BATCH_SIZE,
-        num_workers=NUM_WORKERS,
+        batch_size=batch_size,
+        num_workers=num_workers,
         shuffle=True,
         pin_memory=True
     )
