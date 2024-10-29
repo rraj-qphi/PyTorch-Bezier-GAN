@@ -16,7 +16,7 @@ class Airfoil(Dataset):
             file_name (str): Nmae of the .npy file containing the data
         """
         file_path = os.path.join(data_dir, file_name) # Full path to the data file
-        self.data = torch.from_numpy(np.load(file_path)).float() # Convert to pytorch tensor
+        self.data = np.load(file_path) # load the data directly here 
 
     def __len__(self) -> int:
         """
@@ -34,9 +34,5 @@ class Airfoil(Dataset):
         Returns:
             torch.Tensor: The sample at the specified index.
         """
-        # Convert idx to list of indices for torch tensor indexing
-        if torch.is_tensor(idx):
-            idx = idx.tolist()
-
-        idx = [idx]
-        return self.data[idx].squeeze()
+    
+        return torch.tensor(self.data[idx], dtype=torch.float32)

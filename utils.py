@@ -1,6 +1,7 @@
 ### 0.2 Set manual seeds
 
 import torch
+from timeit import default_timer as timer
 
 def set_seeds(seed: int=42):
     """
@@ -15,8 +16,6 @@ def set_seeds(seed: int=42):
 
 # Set device agnostic code
 
-import torch
-
 def device_setup():
     """
     Set up device-agnostic configurations
@@ -26,9 +25,8 @@ def device_setup():
     print(f"Using device: {device}")
     
     return device
-### 0.3 Set training timer
 
-from timeit import default_timer as timer
+### 0.3 Set training timer
 
 def training_time(start: float,
                   end: float,

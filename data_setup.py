@@ -9,6 +9,9 @@ import os
 from torch.utils.data import DataLoader
 import torch
 
+import Airfoil
+
+
 BATCH_SIZE = 256
 NUM_WORKERS = os.cpu_count()
 
