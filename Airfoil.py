@@ -4,6 +4,8 @@ import torch
 from torch.utils.data import Dataset
 import numpy as np
 import os
+import matplotlib.pyplot as plt
+from matplotlib import cm
 
 class Airfoil(Dataset):
     def __init__(self, 
@@ -36,3 +38,10 @@ class Airfoil(Dataset):
         """
     
         return torch.tensor(self.data[idx], dtype=torch.float32)
+    
+    def plot_airfoils(self) -> None:
+        """
+        Plot random samples in the dataset
+        """
+        num_samples = 36
+        
