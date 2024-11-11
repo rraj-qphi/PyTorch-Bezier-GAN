@@ -39,29 +39,29 @@ if __name__ == "__main__":
     data_loader, X_shape = create_dataloader(data_dir='data', 
                                              file_name='airfoil_interp.npy')
 
-    #len(data_loader), type(X_shape)
+    len(data_loader), type(X_shape)
 
-    #device = device_setup()
+    device = device_setup()
 
     #generator model
-    #model_G = Generator().to(device)
+    model_G = Generator().to(device)
 
     #discriminator model
-    #model_D = Discriminator().to(device)
+    model_D = Discriminator().to(device)
 
     # Set number of epochs
-    #NUM_EPOCHS = 10
+    NUM_EPOCHS = 10
 
     # Set loss functions
-    #loss_fn = nn.BCEWithLogitsLoss()
+    loss_fn = nn.BCEWithLogitsLoss()
 
     #optimizers
-    # optim_D = torch.optim.Adam(params=model_D.parameters(),
-    #                            lr=0.0001,
-    #                            betas=(0.5, 0.999))
-    # optim_G = torch.optim.Adam(params=model_G.parameters(),
-    #                            lr=0.0001,
-    #                            betas=(0.5, 0.999))
+    optim_D = torch.optim.Adam(params=model_D.parameters(),
+                               lr=0.0001,
+                               betas=(0.5, 0.999))
+    optim_G = torch.optim.Adam(params=model_G.parameters(),
+                               lr=0.0001,
+                               betas=(0.5, 0.999))
     
-    # print("---------Printing shape of data loader----------------")
-    # print((next(iter(data_loader))).shape)
+    print("---------Printing shape of data loader----------------")
+    print((next(iter(data_loader))).shape)

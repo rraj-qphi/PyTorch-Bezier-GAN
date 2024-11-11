@@ -8,4 +8,4 @@ This work is re-construction of Bezier-GAN by Wei chen. This generated code is w
 
 ## Generated samples from training dataset
 
-![samples](./data/samples.svg)
+![samples](./data/airfoil_samples.svg)
