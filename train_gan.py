@@ -34,6 +34,7 @@ if __name__ == "__main__":
     #              c='k',
     #              fname='./data/samples')
     #print("Training samples plotted as svg.......")
+    set_seeds()
 
     # create training dataloader
     data_loader, X_shape = create_dataloader(data_dir='data', 

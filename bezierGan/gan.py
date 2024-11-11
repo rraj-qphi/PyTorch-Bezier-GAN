@@ -30,7 +30,7 @@ class Discriminator(nn.Module):
 
         self.flatten = nn.Sequential(
             nn.Flatten(),
-            nn.Linear(depth*32, 1024),
+            nn.Linear(depth*32, 1024),   # check size here again. size will vary due to flatten
             nn.BatchNorm1d(1024, momentum=0.9),
             nn.LeakyReLU(negative_slope=0.2)
         )
@@ -59,7 +59,7 @@ class Discriminator(nn.Module):
         q_mean = q_mean.unsqueeze(1)
         q_logstd = q_logstd.unsqueeze(1)
 
-        q = torch.cat([q_mean, q_logstd], dim=1)
+        q = torch.stack([q_mean, q_logstd], dim=1)
         return d, q
 
     

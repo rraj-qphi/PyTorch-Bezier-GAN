@@ -30,12 +30,12 @@ def device_setup():
 
 def training_time(start: float,
                   end: float,
-                  device: torch.device = None) -> float:
+                  device: torch.device = None) -> None:
     """Prints difference between training start and end
     """
     total_time = end - start
     print(f"Total time on {device}: {total_time: .3f} seconds")
-    return total_time
+    #return total_time
 
 # train-test split
 
