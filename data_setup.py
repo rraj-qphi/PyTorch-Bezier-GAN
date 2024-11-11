@@ -41,6 +41,10 @@ def create_dataloader(data_dir: str,
     train_dataset = Airfoil(data_dir=data_dir,
                             file_name=file_name)
     
+    print("--------Writing the Airfoil samples-------------")
+    train_dataset.plot_airfoils()
+    print("--------Done Writing the Airfoil samples-------------")
+    
     print("---------Printing data loader----------------")
     print(train_dataset)
     print("---------Done Printing data loader----------------")

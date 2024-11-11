@@ -1,5 +1,5 @@
 """
-To plot and visualize the samples
+dpiTo plot and visualize the samples
 
 Author(s): Rohit Raj (rohit.raj@ihs.uni-stuttgart.de)
 """

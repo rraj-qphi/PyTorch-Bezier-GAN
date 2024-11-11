@@ -39,9 +39,35 @@ class Airfoil(Dataset):
     
         return torch.tensor(self.data[idx], dtype=torch.float32)
     
-    def plot_airfoils(self) -> None:
+    def plot_airfoils(self, scale=0.8, num_samples=36) -> None:
         """
         Plot random samples in the dataset
         """
-        num_samples = 36
-        
+            
+        # Generate random indices
+        indices = np.random.choice(len(self), num_samples, replace=False)
+
+        # calcualate grid dimensions
+        grid_size = int(np.ceil(np.sqrt(num_samples)))
+
+        # Create a figure with subplots
+        fig, axs = plt.subplots(grid_size, grid_size, figsize=(5, 5))
+
+        for i, idx in enumerate(indices):
+            row = i // grid_size
+            col = i % grid_size
+
+            airfoil = self[idx].numpy()
+
+            x, y = airfoil[:, 0], airfoil[:, 1]
+
+            axs[row, col].plot(x, y, '-b', linewidth=0.8)
+            axs[row, col].scatter(x, y, s=1, c='r')
+            axs[row, col].set_aspect('equal')
+            axs[row, col].axis('off')
+            axs[row, col].set_xticks([])
+            axs[row, col].set_yticks([])
+
+        plt.tight_layout()
+        plt.savefig("./data/airfoil_samples.svg", dpi=600)
+        plt.close()
