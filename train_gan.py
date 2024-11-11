@@ -3,11 +3,14 @@ import torch.nn as nn
 import torch.nn.functional as F
 import numpy as np
 import matplotlib.pyplot as plt
+from timeit import default_timer as timer
 
 from bezierGan.gan import *
+from bezierGan.train import *
 from utils import *
 from plot_samples import *
 from data_setup import create_dataloader
+from utils import training_time
 #import Airfoil
 
 
@@ -46,7 +49,6 @@ if __name__ == "__main__":
 
     #generator model
     model_G = Generator().to(device)
-
     #discriminator model
     model_D = Discriminator().to(device)
 
@@ -64,5 +66,28 @@ if __name__ == "__main__":
                                lr=0.0001,
                                betas=(0.5, 0.999))
     
-    print("---------Printing shape of data loader----------------")
-    print((next(iter(data_loader))).shape)
+    #print("---------Printing shape of data loader----------------")
+    #print((next(iter(data_loader))).shape)
+    # Hyperparameters
+    latent_dim = 4
+    noise_dim = 10
+    n_points = 192
+    bezier_degree = 31
+    batch_size = 64
+    lr = 0.0002
+
+    start = timer()
+
+    Model_1_Results = train(latent_dim=latent_dim,
+                            noise_dim=noise_dim,
+                            model_D=model_D,
+                            model_G=model_G,
+                            data_loader=data_loader,
+                            optim_D=optim_D,
+                            optim_G=optim_G,
+                            loss_fn=loss_fn,
+                            device=device,
+                            epochs=NUM_EPOCHS)
+    end = timer()
+
+    print(f"Total training time is on {device} is {training_time(start, end): .3f} seconds.")

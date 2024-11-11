@@ -9,7 +9,7 @@ from typing import Tuple
 class Discriminator(nn.Module):
     def __init__(
             self,
-            input_shape: int=1,
+            input_shape: int=4,
             depth: int=64,
             latent_dim: int=100,
             kernel_size: Tuple=(4,2),
@@ -134,6 +134,8 @@ class Generator(nn.Module):
             cz = c
         else:
             cz = torch.cat([c, z], dim=1)
+
+        print(f"CZ is {cz}")
 
         # Control points and weight generation together
         cpw = self.gen1(cz)
