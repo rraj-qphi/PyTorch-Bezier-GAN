@@ -6,6 +6,8 @@ import torch
 import torch.nn as nn
 from typing import Tuple
 
+from utils import device_setup
+
 class Discriminator(nn.Module):
     def __init__(
             self,
@@ -78,12 +80,8 @@ class Discriminator(nn.Module):
             nn.Dropout(p=DROPOUT)
         )
 ### Generator Architecture same as given by Bezier GAN paper
-
-import torch
-import torch.nn as nn
-from typing import Tuple
-
-EPSILON = 1e-7
+#device = device_setup()
+#EPSILON = torch.tensor(1e-8, device=device)
 
 class Generator(nn.Module):
     def __init__(self,
@@ -94,7 +92,8 @@ class Generator(nn.Module):
                  #bounds: int | Tuple=(0.0, 1.0),
                  kernel_size: int | Tuple=(4, 3),
                  stride: int | Tuple=(2, 1),
-                 padding: int | Tuple=(1, 1)
+                 padding: int | Tuple=(1, 1),
+                 device: torch.device = device_setup()
                  ) -> None:
         super(Generator, self).__init__()
         self.latent_dim = latent_dim
@@ -102,11 +101,19 @@ class Generator(nn.Module):
         self.X_shape = (n_points, 2, 1)
         self.bezier_degree = bezier_degree
         #self.bounds = bounds
+        self.kernel_size = kernel_size
+        self.stride = stride
+        self.padding = padding
+        self.device = device
+        self.EPSILON = torch.tensor(1e-8, device=self.device)
+        
+        #self.input_dim   = latent_dim + noise_dim if noise_dim > 0 else latent_dim
 
-        self.input_dim   = latent_dim + noise_dim if noise_dim > 0 else latent_dim
-
+        #self.depth_cpw = 32 * 8
+        #self.dim_cpw = int((self.bezier_degree + 1) / 8)
+        self.input_dim = self.latent_dim + self.noise_dim if self.noise_dim > 0 else self.latent_dim
         self.depth_cpw = 32 * 8
-        self.dim_cpw = int((self.bezier_degree + 1) / 8)
+        self.dim_cpw = int((bezier_degree + 1) / 8)
 
         self.gen1 = nn.Sequential(
             self._linear_block(self.input_dim, 1024),
@@ -115,9 +122,9 @@ class Generator(nn.Module):
             #nn.view(-1, (self.dim_cpw, 3, self.depth_cpw)),
             #lambda x: self._custom_reshape(x),
         self.gen2 = nn.Sequential(
-            self._Tconv_block(self.depth_cpw, int(self.depth_cpw/2), kernel_size, stride, padding),
-            self._Tconv_block(int(self.depth_cpw/2), int(self.depth_cpw/4), kernel_size, stride, padding),
-            self._Tconv_block(int(self.depth_cpw/4), int(self.depth_cpw/8), kernel_size, stride, padding),
+            self._Tconv_block(self.depth_cpw, int(self.depth_cpw/2), self.kernel_size, self.stride, self.padding),
+            self._Tconv_block(int(self.depth_cpw/2), int(self.depth_cpw/4), self.kernel_size, self.stride, self.padding),
+            self._Tconv_block(int(self.depth_cpw/4), int(self.depth_cpw/8), self.kernel_size, self.stride, self.padding),
         )
 
         self.cp_conv2d = nn.Conv2d(int(self.depth_cpw/8), 1, (1, 2), padding=(0,0))
@@ -135,41 +142,71 @@ class Generator(nn.Module):
         else:
             cz = torch.cat([c, z], dim=1)
 
-        print(f"CZ is {cz}")
+        #print(f"CZ is {cz.shape}")
 
         # Control points and weight generation together
         cpw = self.gen1(cz)
-        cpw = cpw.view(-1, self.dim_cpw, 3, self.depth_cpw)
+        #print(f"1. cpw is {cpw.shape}")
+
+        cpw = cpw.view(-1, self.depth_cpw, self.dim_cpw, 3) # -> [batch_size, depth_cpw, dim_cpw, 3]
+        #print(f"2. cpw is {cpw.shape}")
+
+        cpw = self.gen2(cpw)  
+        #print(f"3. cpw is {cpw.shape}")
 
         # Control points
-        cp = nn.functional.tanh(self.cp_conv2d(cpw)).squeeze(-1)
+        cp = nn.functional.tanh(self.cp_conv2d(cpw)).squeeze(1) #-> [batch_size, bezier_degree+1, 2]
+        #print(f"cp is {cp.shape}")
 
         # weights
-        w = nn.functional.softmax(self.w_conv2d(cpw)).squeeze(-1)
+        w = nn.functional.softmax(self.w_conv2d(cpw), dim=-1).squeeze(1) #-> [batch_size, bezier_degree+1, 1]
+        #print(f"w is {w.shape}")
 
         # Parameters at data points
-        db = nn.functional.softmax(self.db_gen(cz), dim=1)
+        db = nn.functional.softmax(self.db_gen(cz), dim=1) # -> [batch_size, n_points-1]
+        #print(f"db is {db.shape}")
 
         ub = nn.functional.pad(db, (1, 0), value=0)
         ub = torch.cumsum(ub, dim=1)
-        ub = torch.clamp(ub, max=1).unsqueeze(-1) 
+        ub = torch.clamp(ub, max=1).unsqueeze(-1)
+        #print(f"ub is {ub.shape}")  # -> [batch_size, n_points-1, 1]
 
         # Bezier layer
+        # Compute vaues of basis functions at data points
         num_control_points = self.bezier_degree + 1
-        lbs = ub.unsqueeze(-1).repeat(1, 1, num_control_points)
-        pw1 = torch.arange(num_control_points, dtype=torch.float32).view(1, 1, -1)
-        pw2 = torch.flip(pw1, [-1])
-        lbs = pw1 * torch.log(lbs + EPSILON) + pw2 * torch.log(1 - lbs + EPSILON)
-        lc = torch.lgamma(pw1 + 1) + torch.lgamma(pw2 + 1)
-        lc = torch.lgamma(torch.tensor(num_control_points, dtype=torch.float32)) - lc
-        lbs = lbs + lc
-        bs = torch.exp(lbs)
+        #print(f"num_control_points is {num_control_points}")
+        lbs = ub.repeat(1, 1, num_control_points)
+        #print(f"lbs is {lbs.shape}")
+        pw1 = torch.arange(0, num_control_points, dtype=torch.float32, device=lbs.device).view(1, 1, -1) # -> [1, 1, n_control_points]
+        #print(f"pw1 is {pw1.shape}")    
+        pw2 = torch.flip(pw1, dims=[-1])
+        #print(f"pw2 is {pw2.shape}")
 
+        # print("lbs device:", lbs.device)
+        # print("pw1 device:", pw1.device)
+        # print("pw2 device:", pw2.device)
+        # print("self.EPSILON device:", self.EPSILON.device)
+        lbs = pw1 * torch.log(lbs + self.EPSILON) + pw2 * torch.log(1 - lbs + self.EPSILON) #-> [batch_size, n_points, n_control_points]
+        #print(f"lbs is {lbs.shape}") 
+        lc = torch.lgamma(pw1 + 1) + torch.lgamma(pw2 + 1)
+        lc = torch.lgamma(torch.tensor(num_control_points, dtype=torch.float32)) - lc # [1, 1, n_control_points]
+        #print(f"lc is {lc.shape}")
+        lbs = lbs + lc # [batch_size, n_data_points, n_control_points]
+        #print(f"lbs is {lbs.shape}")
+        bs = torch.exp(lbs)
+        #print(f"bs is {bs.shape}")
+
+        # Compute data points
         cp_w = cp * w
-        dp = torch.matmul(bs, cp_w.transpose(1, 2))
-        bs_w = torch.matmul(bs, w.transpose(1, 2))
-        dp /= (bs_w + EPSILON)
-        dp = dp.unsqueeze(-1) 
+        #print(f"cp_w is {cp_w.shape}")
+        dp = torch.matmul(bs, cp_w)#.transpose(1, 2)) # [batch_size, n_points, 2]
+        #print(f"dp is {dp.shape}")
+        bs_w = torch.matmul(bs, w)#.transpose(1, 2)) # [batch_size, n_points, 1]
+        #print(f"bs_w is {bs_w.shape}")
+        dp /= (bs_w + self.EPSILON)  # [batch_size, n_points, 2]
+        #print(f"dp is {dp.shape}")
+        dp = dp.unsqueeze(-1)   # [batch_size, n_points, 2, 1]
+        #print(f"dp is {dp.shape}")
 
         return dp, cp, w, ub, db
 

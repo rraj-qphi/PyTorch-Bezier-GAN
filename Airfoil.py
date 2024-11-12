@@ -69,5 +69,6 @@ class Airfoil(Dataset):
             axs[row, col].set_yticks([])
 
         plt.tight_layout()
+        #plt.show()
         plt.savefig("./data/airfoil_samples.svg", dpi=600)
         plt.close()
