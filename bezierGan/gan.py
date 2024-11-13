@@ -11,32 +11,41 @@ from utils import device_setup
 class Discriminator(nn.Module):
     def __init__(
             self,
-            input_shape: int=4,
+            input_shape: int=1,
             depth: int=64,
-            latent_dim: int=100,
-            kernel_size: Tuple=(4,2),
-            stride: Tuple=(2,1),
-            padding: Tuple=(1,0),
+            latent_dim: int=4,
+            kernel_size: int | Tuple=(4,2),
+            stride: int | Tuple=1,
             dropout: float=0.4
         ) -> None:
         super(Discriminator, self).__init__()
-        
-        self.disc = nn.Sequential(
-            self._conv_block(input_shape, depth*1, kernel_size, stride, padding, dropout),
-            self._conv_block(depth*1, depth*2, kernel_size, stride, padding, dropout),
-            self._conv_block(depth*2, depth*4, kernel_size, stride, padding, dropout),
-            self._conv_block(depth*4, depth*8, kernel_size, stride, padding, dropout),
-            self._conv_block(depth*8, depth*16, kernel_size, stride, padding, dropout),
-            self._conv_block(depth*16, depth*32, kernel_size, stride, padding, dropout),
-        )
 
+        self.input_shape = input_shape
+        self.depth = depth
+        self.latent_dim = latent_dim
+        self.kernel_size = kernel_size
+        self.stride = stride
+        #self.padding = padding
+        self.dropout = dropout
+        
+        #self.conv1 = self._conv_block(self.input_shape, self.depth*1, self.kernel_size, self.stride, self.padding, self.dropout)
+
+        self.disc = nn.Sequential(
+            self._conv_block(self.input_shape, self.depth*1, self.kernel_size, self.stride, self.dropout),
+            self._conv_block(self.depth*1, self.depth*2, self.kernel_size, self.stride, self.dropout),
+            self._conv_block(self.depth*2, self.depth*4, self.kernel_size, self.stride, self.dropout),
+            self._conv_block(self.depth*4, self.depth*8, self.kernel_size, self.stride, self.dropout),
+            self._conv_block(self.depth*8, self.depth*16, self.kernel_size, self.stride, self.dropout),
+            self._conv_block(self.depth*16, self.depth*32, self.kernel_size, self.stride, self.dropout)
+        )
+        
         self.flatten = nn.Sequential(
             nn.Flatten(),
-            nn.Linear(depth*32, 1024),   # check size here again. size will vary due to flatten
+            nn.Linear(self.depth*32 * 2 * 192, 1024),   # check size here again. size will vary due to flatten
             nn.BatchNorm1d(1024, momentum=0.9),
             nn.LeakyReLU(negative_slope=0.2)
         )
-
+        
         self.linear = nn.Linear(1024, 1)
 
         self.q = nn.Sequential(
@@ -45,39 +54,51 @@ class Discriminator(nn.Module):
             nn.LeakyReLU(negative_slope=0.2)
         )
 
-        self.q_mean = nn.Linear(128, latent_dim)
+        self.q_mean = nn.Linear(128, self.latent_dim)
 
-        self.q_logstd = nn.Linear(128, latent_dim)  
+        self.q_logstd = nn.Linear(128, self.latent_dim)  
 
 
     def forward(self, x):
-        d = self.linear(self.flatten(self.disc(x)))
+        x = x.permute(0, 2, 1).unsqueeze(1)  # Reshape to [256, 1, 2, 192]
+        #print(f"size of x is {x.shape}")
         
-        q = self.q(self.flatten(self.disc(x)))
+        x = self.flatten(self.disc(x))
+        #print(f"size of flattened X is {x.shape}")
+        
+        d = self.linear(x)
+        #print(f"size of d is {d.shape}")
+
+        q = self.q(x)
+        #print(f"size of q is {q.shape}")
         q_mean = self.q_mean(q)
+        #print(f"size of q_mean is {q_mean.shape}")
         q_logstd = torch.clamp(self.q_logstd(q), min=-16)
+        ##print(f"size of q_logstd is {q_logstd.shape}")
 
         # Reshape to [batch_size x 1 x latent_dim]
         q_mean = q_mean.unsqueeze(1)
+        #print(f"size of q_mean after unsqueeze is {q_mean.shape}")
         q_logstd = q_logstd.unsqueeze(1)
+        #print(f"size of q_logstd after unsqueeze is {q_logstd.shape}")
 
-        q = torch.stack([q_mean, q_logstd], dim=1)
+        q = torch.cat([q_mean, q_logstd], dim=1) # [batch_size, 2, latent_dim]
+        #print(f"size of q is {q.shape}")
         return d, q
 
     
     def _conv_block(self,
-               input,
-               depth,
+               in_channels,
+               out_channels,
                kernel_size,
                stride,
-               padding,
                DROPOUT
         ):
         return nn.Sequential(
-            nn.Conv2d(input, depth, kernel_size, stride, padding, bias=False),
-            nn.BatchNorm2d(depth, momentum=0.9),
+            nn.Conv2d(in_channels, out_channels, kernel_size, stride, padding='same', bias=False),
+            nn.BatchNorm2d(out_channels, momentum=0.9),
             nn.LeakyReLU(negative_slope=0.2),
-            nn.Dropout(p=DROPOUT)
+            nn.Dropout(DROPOUT)
         )
 ### Generator Architecture same as given by Bezier GAN paper
 #device = device_setup()
