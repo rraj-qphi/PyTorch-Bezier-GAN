@@ -42,7 +42,9 @@ def train_step(latent_dim: int,
     for i, data in enumerate(data_loader):
         
         # send data to target device
-        real_data = data.to(device)
+        real_data = data.to(device) # [batch_size, 192, 2]
+        real_data = real_data.unsqueeze(1) # [batch_size, 1, 192, 2]
+        #print(f"real_data shape is {real_data.shape}")
 
         # batch size
         batch_size = real_data.size(0)
@@ -58,7 +60,10 @@ def train_step(latent_dim: int,
 
         # Generate fake airfoils
         fake_airfoils, _, _, _, _ = model_G(c, z)
+        print(f"fake_airfoils shape is {fake_airfoils.shape}")
+        #print(f"\n fake_airfoils device is {fake_airfoils.device}")
         fake_labels = torch.zeros(batch_size, 1).to(device)
+        print(f"fake_labels shape is {fake_labels.shape}")
 
         #----------------------------------------------
         # Train discriminator
@@ -84,7 +89,7 @@ def train_step(latent_dim: int,
         optim_G.zero_grad() # optimizer zero grad
 
         # forward pass
-        fake_output, _ = model_D(fake_airfoils.detach())
+        d_fake, _ = model_D(fake_airfoils.detach())
         g_loss = loss_fn(d_fake, real_labels)
 
         # backward pass

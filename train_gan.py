@@ -4,6 +4,7 @@ import torch.nn.functional as F
 import numpy as np
 import matplotlib.pyplot as plt
 from timeit import default_timer as timer
+import os
 
 from bezierGan.gan import *
 from bezierGan.train import *
@@ -15,6 +16,9 @@ from utils import training_time
 
 
 if __name__ == "__main__":
+
+    # set the environment variable to enable expandable segments
+    os.environ['PYTORCH_CUDA_ALLOC_CONF'] = 'expandable_segments:True'
     
     # load data
     #data_fname = './data/airfoil_interp.npy'

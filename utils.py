@@ -22,6 +22,11 @@ def device_setup():
     """
     # Check if GPU is available
     device = "cuda" if torch.cuda.is_available() else "cpu"
+
+    # if device is cuda, then clear the cache first
+    if device == "cuda":
+        torch.cuda.empty_cache()
+        
     print(f"Using device: {device}")
     
     return device

@@ -60,14 +60,14 @@ class Discriminator(nn.Module):
 
 
     def forward(self, x):
-        x = x.permute(0, 2, 1).unsqueeze(1)  # Reshape to [256, 1, 2, 192]
-        #print(f"size of x is {x.shape}")
+        #x = x.permute(0, 2, 1).unsqueeze(1)  # Reshape to [256, 1, 2, 192]
+        print(f"size of x is {x.shape}")
         
         x = self.flatten(self.disc(x))
         #print(f"size of flattened X is {x.shape}")
         
         d = self.linear(x)
-        #print(f"size of d is {d.shape}")
+        print(f"size of d is {d.shape}")
 
         q = self.q(x)
         #print(f"size of q is {q.shape}")
@@ -226,7 +226,7 @@ class Generator(nn.Module):
         #print(f"bs_w is {bs_w.shape}")
         dp /= (bs_w + self.EPSILON)  # [batch_size, n_points, 2]
         #print(f"dp is {dp.shape}")
-        dp = dp.unsqueeze(-1)   # [batch_size, n_points, 2, 1]
+        dp = dp.unsqueeze(1)   # [batch_size,1 , n_points, 2]
         #print(f"dp is {dp.shape}")
 
         return dp, cp, w, ub, db
