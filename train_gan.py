@@ -43,9 +43,18 @@ if __name__ == "__main__":
     #print("Training samples plotted as svg.......")
     set_seeds()
 
+    # Hyperparameters
+    latent_dim = 4
+    noise_dim = 10
+    n_points = 192
+    bezier_degree = 31
+    BATCH_SIZE = 64
+    lr = 0.0002
+
     # create training dataloader
     data_loader, X_shape = create_dataloader(data_dir='data', 
-                                             file_name='airfoil_interp.npy')
+                                             file_name='airfoil_interp.npy',
+                                             batch_size=BATCH_SIZE)
 
     len(data_loader), type(X_shape)
 
@@ -72,13 +81,13 @@ if __name__ == "__main__":
     
     #print("---------Printing shape of data loader----------------")
     #print((next(iter(data_loader))).shape)
-    # Hyperparameters
-    latent_dim = 4
-    noise_dim = 10
-    n_points = 192
-    bezier_degree = 31
-    batch_size = 64
-    lr = 0.0002
+    # # Hyperparameters
+    # latent_dim = 4
+    # noise_dim = 10
+    # n_points = 192
+    # bezier_degree = 31
+    # batch_size = 64
+    # lr = 0.0002
 
     start = timer()
 
