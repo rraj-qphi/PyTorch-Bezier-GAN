@@ -44,21 +44,22 @@ if __name__ == "__main__":
     set_seeds()
 
     # Hyperparameters
-    latent_dim = 4
-    noise_dim = 10
-    n_points = 192
-    bezier_degree = 31
+    LATENT_DIM = 4
+    NOISE_DIM = 10
+    N_POINTS = 192
+    BEZIER_DEGREE = 31
     BATCH_SIZE = 64
-    lr = 0.0002
+    LR = 0.0002
 
     # create training dataloader
     data_loader, X_shape = create_dataloader(data_dir='data', 
                                              file_name='airfoil_interp.npy',
                                              batch_size=BATCH_SIZE)
 
-    len(data_loader), type(X_shape)
+    #len(data_loader), type(X_shape)
 
     device = device_setup()
+    print(f"Device is {device}")
 
     #generator model
     model_G = Generator().to(device)
@@ -73,10 +74,10 @@ if __name__ == "__main__":
 
     #optimizers
     optim_D = torch.optim.Adam(params=model_D.parameters(),
-                               lr=0.0001,
+                               lr=LR,
                                betas=(0.5, 0.999))
     optim_G = torch.optim.Adam(params=model_G.parameters(),
-                               lr=0.0001,
+                               lr=LR,
                                betas=(0.5, 0.999))
     
     #print("---------Printing shape of data loader----------------")
@@ -89,18 +90,21 @@ if __name__ == "__main__":
     # batch_size = 64
     # lr = 0.0002
 
+    gan_trainer = GANtrainer(latent_dim=LATENT_DIM,
+                         noise_dim=NOISE_DIM,
+                         model_D=model_D,
+                         model_G=model_G,
+                         data_loader=data_loader,
+                         optim_D=optim_D,
+                         optim_G=optim_G,
+                         loss_fn=loss_fn,
+                         device=device)
+
     start = timer()
 
-    Model_1_Results = train(latent_dim=latent_dim,
-                            noise_dim=noise_dim,
-                            model_D=model_D,
-                            model_G=model_G,
-                            data_loader=data_loader,
-                            optim_D=optim_D,
-                            optim_G=optim_G,
-                            loss_fn=loss_fn,
-                            device=device,
-                            epochs=NUM_EPOCHS)
+    Model_1_Results = gan_trainer.train(epochs=NUM_EPOCHS)
     end = timer()
 
-    print(f"Total training time is on {device} is {training_time(start, end): .3f} seconds.")
+    # Training time
+    training_time(start, end, device)
+    #print(f"Total training time is on {device} is {training_time(start, end, device): .3f} seconds.")

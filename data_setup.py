@@ -12,12 +12,12 @@ import torch
 from Airfoil import Airfoil
 
 
-BATCH_SIZE = 256
+# BATCH_SIZE = 256
 NUM_WORKERS = os.cpu_count()
 
 def create_dataloader(data_dir: str, 
                       file_name: str, 
-                      batch_size: int=BATCH_SIZE, 
+                      batch_size: int=256, 
                       num_workers: int=NUM_WORKERS) -> torch.utils.data.DataLoader:
     """Create training DataLoader.
 

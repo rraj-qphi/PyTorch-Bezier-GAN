@@ -27,7 +27,7 @@ def device_setup():
     if device == "cuda":
         torch.cuda.empty_cache()
         
-    print(f"Using device: {device}")
+    #print(f"Using device: {device}")
     
     return device
 
@@ -35,7 +35,7 @@ def device_setup():
 
 def training_time(start: float,
                   end: float,
-                  device: torch.device = None) -> None:
+                  device: torch.device) -> None:
     """Prints difference between training start and end
     """
     total_time = end - start
@@ -44,13 +44,13 @@ def training_time(start: float,
 
 # train-test split
 
-def train_test_split(X, split=0.8):
-    # Split training and test datasets
+# def train_test_split(X, split=0.8):
+#     # Split training and test datasets
 
-    N = X.shape[0]
+#     N = X.shape[0]
 
-    split = int(N * split)
-    X_train = X[:split]
-    X_test = X[split:]
+#     split = int(N * split)
+#     X_train = X[:split]
+#     X_test = X[split:]
 
-    return X_train, X_test
+#     return X_train, X_test
