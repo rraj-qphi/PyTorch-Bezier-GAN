@@ -52,7 +52,9 @@ class GANtrainer:
         # Initialize loss function
         self.loss_fn.to(self.device)
 
-    def train_step(self) -> tuple[float, float]:
+    def train_step(self,
+                   writer: torch.utils.tensorboard.SummaryWriter,
+                   global_step: int=1) -> tuple[float, float]:
         """
         Trains the discriminator and generator for one epoch.
 
@@ -71,7 +73,7 @@ class GANtrainer:
         disc_loss, gen_loss = 0, 0
 
         # Loop through dataloader data batches
-        for i, data in enumerate(self.data_loader):
+        for data in self.data_loader:
             
             # # send data to target device
             # real_data = data.to(self.device) # [batch_size, 192, 2]
@@ -208,6 +210,14 @@ class GANtrainer:
             g_total_loss.mean().backward()  # .mean() reduces loss to scalar 
             self.optim_G.step()
 
+            # Write the informations to TEnsorbaord summarywriter
+            writer.add_scalar('D_loss_for_real', d_loss_real.item(), global_step=global_step)
+            writer.add_scalar('D_loss_for_fake', d_loss_fake.item(), global_step=global_step)
+            writer.add_scalar('G_loss', g_loss.item(), global_step=global_step)
+            writer.add_scalar('Q_loss', q_loss.item(), global_step=global_step)
+            writer.add_scalar('R_loss', r_loss.mean().item(), global_step=global_step)
+
+
             # Add the running losses to the total losses
             disc_loss += d_loss.item()
             gen_loss += g_total_loss.mean().item()
@@ -233,12 +243,18 @@ class GANtrainer:
         results = {"D_loss": [],
                 "G_loss": []}
         
+        # global step counter
+        global_step = 0
+
         # Tensorboard Summarywriter for progress visualization 
         writer = SummaryWriter(f"{directory}/logs")
         
         # Loop through training steps for given number of epochs
         for epoch in tqdm(range(epochs)):
-            D_loss, G_loss = self.train_step()
+            # Increment global step
+            global_step += 1
+            D_loss, G_loss = self.train_step(writer=writer,
+                                             global_step=global_step)
 
             # Append to results
             results["D_loss"].append(D_loss)
@@ -247,5 +263,30 @@ class GANtrainer:
             # Print the loss values
             print(f"Epoch {epoch+1}/{epochs}, D_loss: {D_loss:.4f}, G_loss: {G_loss:.4f}")
 
+        
+        # Save the final model
+        self.save_model(path=f"{directory}/model_final.pth")
+        print(f"Final model saved in path: {directory}/model_path")
+
+        # close the writer
+        writer.close()
+
         # return the filled results at the end of epochs
         return results
+
+
+    # Save the model
+    def save_model(self,
+                   path: str='./') -> None:
+        """Save the current model to the given path
+
+        Args:
+            path (str, optional): path to save the model. Defaults to './'.
+        """
+
+        torch.save({
+            'model_D_state_dict': self.model_D.state_dict(),
+            'model_G_state_dict': self.model_G.state_dict(),
+            'optim_D_state_dict': self.optim_D.state_dict(),
+            'optim_G_state_dict': self.optim_G.state_dict(),
+        }, path)
