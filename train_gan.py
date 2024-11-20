@@ -91,20 +91,21 @@ if __name__ == "__main__":
     # lr = 0.0002
 
     gan_trainer = GANtrainer(latent_dim=LATENT_DIM,
-                         noise_dim=NOISE_DIM,
-                         model_D=model_D,
-                         model_G=model_G,
-                         data_loader=data_loader,
-                         optim_D=optim_D,
-                         optim_G=optim_G,
-                         loss_fn=loss_fn,
-                         device=device)
+                            noise_dim=NOISE_DIM,
+                            bound=(0.0, 1.0),
+                            model_D=model_D,
+                            model_G=model_G,
+                            data_loader=data_loader,
+                            optim_D=optim_D,
+                            optim_G=optim_G,
+                            loss_fn=loss_fn,
+                            device=device)
 
     start = timer()
-
     Model_1_Results = gan_trainer.train(epochs=NUM_EPOCHS)
     end = timer()
 
     # Training time
     training_time(start, end, device)
     #print(f"Total training time is on {device} is {training_time(start, end, device): .3f} seconds.")
+
