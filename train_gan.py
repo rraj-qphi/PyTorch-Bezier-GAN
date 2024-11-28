@@ -49,7 +49,7 @@ if __name__ == "__main__":
     N_POINTS = 192
     BEZIER_DEGREE = 31
     BATCH_SIZE = 64
-    LR = 0.0002
+    LR = 0.0001
 
     # create training dataloader
     data_loader, X_shape = create_dataloader(data_dir='data', 
@@ -108,4 +108,8 @@ if __name__ == "__main__":
     # Training time
     training_time(start, end, device)
     #print(f"Total training time is on {device} is {training_time(start, end, device): .3f} seconds.")
+
+    # Plot synthesized shapes:
+    print("Plotting synthesized shapes.......")
+    plot_samples
 

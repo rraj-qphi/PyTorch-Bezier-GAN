@@ -10,6 +10,8 @@ from typing import Dict, List, Tuple
 from tqdm.auto import tqdm
 #from typing import tuple
 
+import os
+
 class GANtrainer:
     def __init__(self,
                  latent_dim: int,
@@ -260,13 +262,20 @@ class GANtrainer:
             results["D_loss"].append(D_loss)
             results["G_loss"].append(G_loss)
 
-            # Print the loss values
-            print(f"Epoch {epoch+1}/{epochs}, D_loss: {D_loss:.4f}, G_loss: {G_loss:.4f}")
+            # Print the loss values every 5th step
+            if global_step % 5 == 0:
+                print(f"Epoch {epoch+1}/{epochs}, D_loss: {D_loss:.4f}, G_loss: {G_loss:.4f}")
+            #print(f"Epoch {epoch+1}/{epochs}, D_loss: {D_loss:.4f}, G_loss: {G_loss:.4f}")
+
+            # Save intervals for models
+            if save_interval > 0 and (epoch + 1) % save_interval == 0:
+                self.save_model(filename=f"model_epoch_{epoch+1}.pth")
+                #print(f"Model saved in path: {directory}/model_epoch_{epoch+1}.pth")
 
         
         # Save the final model
-        self.save_model(path=f"{directory}/model_final.pth")
-        print(f"Final model saved in path: {directory}/model_path")
+        #self.save_model(path=f"{directory}/model_final.pth")
+        #print(f"Final model saved in path: {directory}/model_path")
 
         # close the writer
         writer.close()
@@ -277,16 +286,30 @@ class GANtrainer:
 
     # Save the model
     def save_model(self,
-                   path: str='./') -> None:
-        """Save the current model to the given path
+                   filename: str) -> None:
+        """Save the current model as the given file name
 
         Args:
-            path (str, optional): path to save the model. Defaults to './'.
+            filename (str, optional): filename to save the model. 
         """
+        # Create the path for to save model
+        save_dir = "model_save"
+
+        # check if the directory exists if not create it
+        if not os.path.exists(save_dir):
+            os.makedirs(save_dir)
+            print(f"Created directory: {save_dir}")
+        else:
+            print(f"Directory already exists: {save_dir}")
+
+        # Create the full path to the model file
+        full_path = os.path.join(save_dir, filename)
 
         torch.save({
             'model_D_state_dict': self.model_D.state_dict(),
             'model_G_state_dict': self.model_G.state_dict(),
             'optim_D_state_dict': self.optim_D.state_dict(),
             'optim_G_state_dict': self.optim_G.state_dict(),
-        }, path)
+        }, full_path)
+
+        print(f"Model saved to: {full_path}")
