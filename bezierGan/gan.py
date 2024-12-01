@@ -9,6 +9,8 @@ from typing import Tuple
 from utils import device_setup
 import matplotlib.pyplot as plt
 
+from bezierGan.bezier import *
+
 class Discriminator(nn.Module):
     def __init__(
             self,
@@ -120,7 +122,7 @@ class Generator(nn.Module):
         super(Generator, self).__init__()
         self.latent_dim = latent_dim
         self.noise_dim = noise_dim
-        self.X_shape = (n_points, 2, 1)
+        self.n_points = n_points
         self.bezier_degree = bezier_degree
         self.bounds = bounds
         self.kernel_size = kernel_size
@@ -263,14 +265,47 @@ class Generator(nn.Module):
     # ):
     #     return x.view(-1, self.dim_cpw, 3, self.depth_cpw)
     def plot_synthesized_Airfoils(self,
-                                  num_samples=36,
-                                  scale=0.8):
+                                  batch_size,
+                                  bound=(0., 1.),
+                                  num_samples=36):
+        
+        self.eval() # set generator to evaluation mode
         
         grid_size = int(np.ceil(np.sqrt(num_samples)))
-        fig, axes = plt.subplots(grid_size, grid_size, figsize=(20, 20))
+        fig, axs = plt.subplots(grid_size, grid_size, figsize=(20, 20))
 
-        for i in range(num_samples):
+        #for i in range(num_samples):
+        #    row = i // grid_size
+        #    col = i % grid_size
+
+        # Generate a random latent vector
+        c = torch.FloatTensor(batch_size, self.latent_dim).uniform_(*bound).to(self.device)
+        z = torch.FloatTensor(batch_size, self.noise_dim).normal_(0, 0.5).to(self.device)
+
+        with torch.inference_mode():
+            dp, cp, w, _, _ = self.forward(c, z)
+            dp = dp.squeeze(1).cpu().numpy()
+            cp = cp.squeeze(1).cpu().numpy()
+            w = w.squeeze(1).cpu().numpy()
+
+        for i in range(batch_size):
             row = i // grid_size
             col = i % grid_size
 
-            
+            # Generate points for the airfoil curves
+            t = np.linspace(0, 1, self.n_points)
+            upper_surface = np.array([rational_bezier_curve(ti, dp[i, :96], w[i]) for ti in t])
+            lower_surface = np.array([rational_bezier_curve(ti, dp[i, 96:], w[i]) for ti in t])
+
+            # Plot the airfoils
+            axs[row, col].plot(upper_surface[:, 0], upper_surface[:, 1], 'b-', linewidth=0.8)
+            axs[row, col].plot(lower_surface[:, 0], lower_surface[:, 1], 'r-', linewidth=0.8)
+            axs[row, col].axis('off')
+            axs[row, col].set_aspect('equal')
+            axs[row, col].set_xticks([])
+            axs[row, col].set_yticks([])
+
+        plt.tight_layout()
+        plt.savefig('synthesized_airfoils.svg', dpi=600)
+        plt.close()
+

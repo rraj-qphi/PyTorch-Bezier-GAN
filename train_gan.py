@@ -114,7 +114,7 @@ if __name__ == "__main__":
     #X = gan_trainer.synthesize(latent=LATENT_DIM,
     #                           noise=NOISE_DIM)
     
-    #plot_samples(latent_dim=LATENT_DIM,
-    #             noise_dim=NOISE_DIM,
-    #             gen_func=gan_trainer.)
-    plot_synthesized_Airfoils()
+    model_G.plot_synthesized_Airfoils(batch_size=BATCH_SIZE)
+
+    print("Synthesized shapes plotted as svg.......")
+    
