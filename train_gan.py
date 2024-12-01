@@ -93,7 +93,7 @@ if __name__ == "__main__":
     gan_trainer = GANtrainer(latent_dim=LATENT_DIM,
                             noise_dim=NOISE_DIM,
                             bound=(0.0, 1.0),
-                            model_D=model_D,
+                            model_D=model_D, 
                             model_G=model_G,
                             data_loader=data_loader,
                             optim_D=optim_D,
@@ -111,5 +111,10 @@ if __name__ == "__main__":
 
     # Plot synthesized shapes:
     print("Plotting synthesized shapes.......")
-    plot_samples
-
+    #X = gan_trainer.synthesize(latent=LATENT_DIM,
+    #                           noise=NOISE_DIM)
+    
+    #plot_samples(latent_dim=LATENT_DIM,
+    #             noise_dim=NOISE_DIM,
+    #             gen_func=gan_trainer.)
+    plot_synthesized_Airfoils()

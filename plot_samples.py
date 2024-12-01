@@ -8,20 +8,41 @@ import matplotlib.pyplot as plt
 from matplotlib import cm
 import itertools
 
+import torch
 
-def gen_grid(d: int, 
+
+def gen_grid(latent_dim: int, 
              points_per_axis: int, 
              lb: int=0, 
              rb: int=1):
     '''Generate a grid in a d-dimensional space
     within the range[lb, rb] for each axis '''
 
-    lincoords = []
-    for i in range(0, d):
-        lincoords.append(np.linspace(lb, rb, points_per_axis))
-    coords = list(itertools.product(*lincoords))
+    #lincoords = []
+    #for i in range(0, latent_dim):
+    #    lincoords.append(np.linspace(lb, rb, points_per_axis))
+    #coords = list(itertools.product(*lincoords))
+    #return np.array(coords)
+    lincoords = torch.linspace(lb, rb, points_per_axis)
+    mesh = torch.meshgrid(*[lincoords for _ in range(latent_dim)])
+    return torch.stack(mesh, dim=-1).view(-1, latent_dim)
 
-    return np.array(coords)
+def plot_synthesized(Z,
+                     points_per_axis: int=10,
+                     gen_model: torch.nn.Module,
+                     device: torch.device,
+                     title=None):
+    ''' Plot synthesized shapes given latent space coordinates '''
+    with torch.inference_mode():
+        outputs = gen_model(Z.to(device)).cpu()
+
+    fig, axs = plt.subplots(points_per_axis, points_per_axis, figsize=(20, 20))
+
+    for i, ax in enumerate(axs.flat):
+        if outputs.dim() == 4: # Assuming [batch_size, color_channel, HEIGHT; WIDTH]
+            ax.imshow(outputs[i].permute(1, 2, 0), cmap='gray' if outputs.shape[1] == 1 else None)
+
+        
 
 
 
@@ -76,3 +97,40 @@ def plot_samples(Z, X, scale=0.8, points_per_axis=None, scatter=True, symm_axis=
     #plt.show()
     plt.savefig(fname+'.svg', dpi=600)
     plt.close()
+
+def plot_grid(points_per_axis: int=5,
+              gen_func: torch.nn.Module,
+              latent_dim: int=2,
+              bounds: tuple=(0., 1.),
+              scale: float=0.8,
+              scatter: bool=True,
+              symm_axis: str=None,
+              fname: str=None,
+              device: torch.device,
+              **kwargs) -> None:
+    """
+    Uniformly plots sythesized shapes in the latent space using a Pytorch generator model.
+
+    Args:
+    -points_per_axis (int): Number of points to sample along each axis
+    -gen_func (torch.nn.Module): Pytorch generator model
+    -latent_dim (int): Dimension of the latent space
+    -bounds (tuple): Bounds of the latent space
+    -scale (float): Scale of the plot
+    -scatter (bool): Whether to plot as scatter or line plot
+    -symm_axis (str): Axis along which symmetry is applied
+    -fname (str): File name to save the plot
+    -kwargs: Additional keyword arguments for plotting
+    """
+
+    # Generate a grid in the latent space
+    Z = gen_grid(latent_dim, points_per_axis, bounds[0], bounds[1])
+
+    # Convert the grid to a PyTorch tensor
+    Z = torch.from_numpy(Z).float()
+
+    # Generate shapes using the generator model
+    X = gen_func(Z).detach().numpy()
+
+    # Plot the synthesized shapes
+    plot_samples(Z, X, scale, points_per_axis, scatter, symm_axis, fname, **kwargs)

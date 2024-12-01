@@ -1,12 +1,13 @@
 ### Discriminator Architecture same as given by Bezier GAN paper
 
 
-
+import numpy as np
 import torch
 import torch.nn as nn
 from typing import Tuple
 
 from utils import device_setup
+import matplotlib.pyplot as plt
 
 class Discriminator(nn.Module):
     def __init__(
@@ -110,7 +111,7 @@ class Generator(nn.Module):
                  noise_dim: int=10,
                  n_points: int=192,
                  bezier_degree: int=31,
-                 #bounds: int | Tuple=(0.0, 1.0),
+                 bounds: int | Tuple=(0.0, 1.0),
                  kernel_size: int | Tuple=(4, 3),
                  stride: int | Tuple=(2, 1),
                  padding: int | Tuple=(1, 1),
@@ -121,7 +122,7 @@ class Generator(nn.Module):
         self.noise_dim = noise_dim
         self.X_shape = (n_points, 2, 1)
         self.bezier_degree = bezier_degree
-        #self.bounds = bounds
+        self.bounds = bounds
         self.kernel_size = kernel_size
         self.stride = stride
         self.padding = padding
@@ -261,3 +262,15 @@ class Generator(nn.Module):
     #         #depth_cpw,
     # ):
     #     return x.view(-1, self.dim_cpw, 3, self.depth_cpw)
+    def plot_synthesized_Airfoils(self,
+                                  num_samples=36,
+                                  scale=0.8):
+        
+        grid_size = int(np.ceil(np.sqrt(num_samples)))
+        fig, axes = plt.subplots(grid_size, grid_size, figsize=(20, 20))
+
+        for i in range(num_samples):
+            row = i // grid_size
+            col = i % grid_size
+
+            

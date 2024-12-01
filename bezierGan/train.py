@@ -313,3 +313,47 @@ class GANtrainer:
         }, full_path)
 
         print(f"Model saved to: {full_path}")
+
+    def synthesize(self,
+                    latent: torch.Tensor,
+                    noise: torch.Tensor=None,
+                    return_cp: bool=False) -> Tuple[torch.Tensor, torch.Tensor, torch.Tensor]:
+        """Synthesize shapes from the given latent code
+
+        Args:
+            latent (torch.Tensor): latent code to generate shapes
+            noise (torch.Tensor, optional): noise to generate shapes. Defaults to None.
+
+        Returns:
+            Tuple[torch.Tensor, torch.Tensor, torch.Tensor]: Returns the generated shapes, control points and weights.
+        """
+        # set generator to evaluation mode
+        self.model_G.eval()
+
+        # Disable gradient computation
+        with torch.inference_mode():
+            if isinstance(latent, int):
+                N = latent
+                latent = torch.FloatTensor(N, self.latent_dim).uniform_(*self.bound).to(self.device)
+                print(f"Shape of the latent in 'isinstance' is not {latent.shape}")
+
+                noise = torch.FloatTensor(N, self.noise_dim).normal_(0, 0,5).to(self.device)
+                print(f"Shape of the noise in 'isinstance' is {noise.shape}")
+            else:
+                N = latent.shape[0]
+                latent = torch.FloatTensor(latent).to(self.device)
+                print(f"Shape of the latent in 'else' is {latent.shape}")
+                if noise is not None:
+                    noise = torch.FloatTensor(noise).to(self.device)
+                    print(f"Shape of the noise in 'else noise not none' is {noise.shape}")
+                else:
+                    noise = torch.zeros(N, self.noise_dim).to(self.device)
+                    print(f"Shape of the noise in 'else noise is none' is {noise.shape}")
+
+            # Generate fake samples
+            x_fake, p, w, _, _ = self.model_G(latent, noise)
+
+            if return_cp:
+                return x_fake, p, w
+            else:
+                return x_fake
