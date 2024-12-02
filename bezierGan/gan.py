@@ -7,16 +7,21 @@ import torch.nn as nn
 from typing import Tuple
 
 from utils import device_setup
+
+import matplotlib
+matplotlib.use('Agg')
 import matplotlib.pyplot as plt
 
 from bezierGan.bezier import *
+import io
+import os
 
 class Discriminator(nn.Module):
     def __init__(
             self,
             input_shape: int=1,
             depth: int=64,
-            latent_dim: int=4,
+            latent_dim: int=3,
             kernel_size: int | Tuple=(4,2),
             stride: int | Tuple=1,
             dropout: float=0.4
@@ -109,7 +114,7 @@ class Discriminator(nn.Module):
 
 class Generator(nn.Module):
     def __init__(self,
-                 latent_dim: int=4,
+                 latent_dim: int=3,
                  noise_dim: int=10,
                  n_points: int=192,
                  bezier_degree: int=31,
@@ -233,6 +238,10 @@ class Generator(nn.Module):
         dp = dp.unsqueeze(1)   # [batch_size,1 , n_points, 2]
         #print(f"dp is {dp.shape}")
 
+        #print(f"dp is {dp.shape}")
+        #print(f"cp is {cp.shape}")
+        #print(f"w is {w.shape}")
+
         return dp, cp, w, ub, db
 
 
@@ -267,6 +276,8 @@ class Generator(nn.Module):
     #     return x.view(-1, self.dim_cpw, 3, self.depth_cpw)
     def plot_synthesized_Airfoils(self,
                                   batch_size,
+                                  fname,
+                                  epoch,
                                   bound=(0., 1.),
                                   num_samples=36):
         
@@ -289,24 +300,55 @@ class Generator(nn.Module):
             cp = cp.squeeze(1).cpu().numpy()
             w = w.squeeze(1).cpu().numpy()
 
-        for i in range(batch_size):
+            #print(f"Shape of dp in inf_m is {dp.shape}")
+            #print(f"Shape of cp in inf_m is {cp.shape}")
+            #print(f"Shape of w in inf_m is {w.shape}"
+
+        # randomly samples indices
+        sample_indices = np.random.choice(batch_size, num_samples, replace=False)
+
+        for i, idx in enumerate(sample_indices):
             row = i // grid_size
             col = i % grid_size
 
             # Generate points for the airfoil curves
-            t = np.linspace(0, 1, self.n_points)
-            upper_surface = np.array([rational_bezier_curve(ti, dp[i, :96], w[i]) for ti in t])
-            lower_surface = np.array([rational_bezier_curve(ti, dp[i, 96:], w[i]) for ti in t])
+            t_values = np.linspace(0, 1, self.n_points)
+            #upper_surface = np.array([rational_bezier_curve(ti, dp[i, :96], w[i]) for ti in t])
+            #lower_surface = np.array([rational_bezier_curve(ti, dp[i, 96:], w[i]) for ti in t])
+            curve_points = np.array([rational_bezier_curve(t, dp[idx, :, :], w[idx, :, :]) for t in t_values])
 
             # Plot the airfoils
-            axs[row, col].plot(upper_surface[:, 0], upper_surface[:, 1], 'b-', linewidth=0.8)
-            axs[row, col].plot(lower_surface[:, 0], lower_surface[:, 1], 'r-', linewidth=0.8)
+            axs[row, col].plot(curve_points[:, 0], curve_points[:, 1], 'b-', linewidth=0.8)
+            #axs[row, col].plot(dp[i, :, 0], dp[i, :, 1], 'ro-')#, linewidth=0.8)
             axs[row, col].axis('off')
             axs[row, col].set_aspect('equal')
             axs[row, col].set_xticks([])
             axs[row, col].set_yticks([])
 
+        # remove unused subplots
+        for i in range(num_samples, grid_size**2):
+            row = i // grid_size
+            col = i % grid_size
+            fig.delaxes(axs[row, col])
+
         plt.tight_layout()
-        plt.savefig('synthesized_airfoils.svg', dpi=600)
+
+        # Ensure that the directory exists
+        os.makedirs(fname, exist_ok=True)
+
+        # create the full path for the output file
+        output_filename = os.path.join(fname, f'synthesized_airfoils_{epoch}.svg')
+
+        # Save the figure to a BytersIP object
+        buf = io.BytesIO()
+        plt.savefig(buf, format='svg', dpi=600)
+        buf.seek(0)
+
+        # Save the figure to a file
+        with open(output_filename, 'wb') as f:
+            f.write(buf.getvalue())
+
+        #plt.savefig('synthesized_airfoils.svg', dpi=600)
         plt.close()
+        print(f'Figure saved to {output_filename}')
 

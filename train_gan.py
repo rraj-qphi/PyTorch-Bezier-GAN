@@ -77,7 +77,7 @@ if __name__ == "__main__":
     model_D = Discriminator().to(device)
 
     # Set number of epochs
-    NUM_EPOCHS = 10
+    NUM_EPOCHS = 1000
 
     # Set loss functions
     loss_fn = nn.BCEWithLogitsLoss()
@@ -136,7 +136,7 @@ if __name__ == "__main__":
         print(f"Latest saved model: {latest_model}")
 
         # Load the saved checkpoint
-        checkpoint = torch.load(latest_model)
+        checkpoint = torch.load(latest_model, weights_only=True)
 
         # Load the saved model
         model_G.load_state_dict(checkpoint['model_G_state_dict'])
@@ -145,8 +145,12 @@ if __name__ == "__main__":
 
     # Plot synthesized shapes:
     print("Plotting synthesized shapes.......")
+    
+    fname = '{}/synthesized'.format(directory)
    
-    model_G.plot_synthesized_Airfoils(batch_size=BATCH_SIZE)
+    model_G.plot_synthesized_Airfoils(batch_size=BATCH_SIZE,
+                                      fname=fname,
+                                      epoch=NUM_EPOCHS)
 
     print("Synthesized shapes plotted as svg.......")
     

@@ -77,74 +77,7 @@ class GANtrainer:
         # Loop through dataloader data batches
         for data in self.data_loader:
             
-            # # send data to target device
-            # real_data = data.to(self.device) # [batch_size, 192, 2]
-            # real_data = real_data.unsqueeze(1) # [batch_size, 1, 192, 2]
-            # #print(f"real_data shape is {real_data.shape}")
-
-            # # batch size
-            # batch_size = real_data.size(0)
-
-            # # Create data -> create label as 1
-            # real_labels = torch.ones(batch_size, 1).to(self.device)
-
-            # # Sample latent space and noise
-            # #y_latent = torch.FloatTensor(batch_size, latent_dim).to(device)
-            # #noise = torch.FloatTensor(batch_size, noise_dim).to(device)
-            # c = torch.randn(batch_size, self.latent_dim).to(self.device)
-            # z = torch.randn(batch_size, self.noise_dim).to(self.device)
-
-            # # Generate fake airfoils
-            # fake_airfoils, _, _, _, _ = self.model_G(c, z)
-            # #print(f"fake_airfoils shape is {fake_airfoils.shape}")
-            # #print(f"\n fake_airfoils device is {fake_airfoils.device}")
-            # fake_labels = torch.zeros(batch_size, 1).to(self.device)
-            # #print(f"fake_labels shape is {fake_labels.shape}")
-
-            # #----------------------------------------------
-            # # Train discriminator
-            # #----------------------------------------------
-            # #model_D.train() # put model in train mode
-            # self.optim_D.zero_grad() # optimizer zero grad
-            # # forward pass
-            # d_real, _ = self.model_D(real_data)#.view(-1)
-            # d_loss_real = self.loss_fn(d_real, real_labels)
-
-            # fake_output, _ = self.model_D(fake_airfoils.detach())
-            # d_loss_fake = self.loss_fn(fake_output, fake_labels)
-
-            # # backward pass
-            # d_loss = (d_loss_real + d_loss_fake) / 2
-            # d_loss.backward()
-            # self.optim_D.step()
-            # #--------------------------------------------
-
-            # # Train generator
-            # #--------------------------------------------
-            # #model_G.train() # put model in train mode
-            # self.optim_G.zero_grad() # optimizer zero grad
-
-            # # forward pass
-            # d_fake, _ = self.model_D(fake_airfoils.detach())
-            # g_loss = self.loss_fn(d_fake, real_labels)
-
-            # # backward pass
-            # g_loss.backward()
-            # self.optim_G.step()
-            # #--------------------------------------------
-
-            # # add losses to running totals
-            # disc_loss += d_loss.item()
-            # gen_loss += g_loss.item()
-            # #d_fake, q_fake_train = model_D(x_fake_train)
-
-            # #d_loss_real = loss_fn(d_real, torch.ones_like(d_real))
-            # #d_loss_fake = loss_fn(d_fake, torch.zeros_like(d_fake))
-
-            # # generator forward pass and loss
-            # #g_loss = loss_fn(d_fake, torch.ones_like(d_fake))
-
-            # return (d_loss, g_loss)
+            
             #------------------------------------------------------#
             #### New code according to beziergan
             #-------------------------------------------------------#
@@ -230,7 +163,7 @@ class GANtrainer:
     # Training loop 
     def train(self,
               epochs: int=10,
-              save_interval: int=0,
+              save_interval: int=5,
               directory: str='.') -> Dict[str, List[float]]:
         """Train function to train a Bezier GAN to generate fake Airfoils
 
@@ -268,9 +201,11 @@ class GANtrainer:
             #print(f"Epoch {epoch+1}/{epochs}, D_loss: {D_loss:.4f}, G_loss: {G_loss:.4f}")
 
             # Save intervals for models
+            save_interval = 5
             if save_interval > 0 and (epoch + 1) % save_interval == 0:
-                self.save_model(path=f"{directory}/model_epoch_{epoch+1}.pth")
-                print(f"Model saved in path: {directory}/model_epoch_{epoch+1}.pth")
+                model_path = os.path.join(directory, f"model_epoch_{epoch+1}.pth")
+                self.save_model(path=model_path)
+                print(f"Model saved in path: {model_path}")
 
         
         # Save the final model
@@ -290,17 +225,17 @@ class GANtrainer:
         """Save the current model as the given file name
 
         Args:
-            filename (str, optional): filename to save the model. 
+            path (str, optional): path to save the model. 
         """
-        # Create the path for to save model
-        #save_dir = "model_save"
+        # Extract the directory path from the file path
+        directory = os.path.dirname(path)
 
         # check if the directory exists if not create it
-        if not os.path.exists(path):
+        if not os.path.exists(directory):
             os.makedirs(path)
-            print(f"Created directory: {path}")
+            print(f"Created directory: {directory}")
         else:
-            print(f"Directory already exists: {path}")
+            print(f"Directory already exists: {directory}")
 
         # Create the full path to the model file
         #full_path = os.path.join(save_dir, filename)
