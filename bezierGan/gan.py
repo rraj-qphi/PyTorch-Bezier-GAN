@@ -157,7 +157,8 @@ class Generator(nn.Module):
         self.db_gen = nn.Sequential(
             self._linear_block(self.input_dim, 1024),
             self._linear_block(1024, 256),
-            nn.Linear(256, self.X_shape[0]-1),
+            #nn.Linear(256, self.X_shape[0]-1),
+            nn.Linear(256, self.n_points-1),
         )
 
     def forward(self, c, z=None):
