@@ -128,28 +128,28 @@ class GANtrainer:
             g_loss = self.loss_fn(d_fake, real_labels)
 
             # Regularization losses
-            r_w_loss = torch.mean(w[:, 1:-1])
-            cp_dist = torch.norm(cp[:, 1:] - cp[:, :-1], dim=-1)
-            r_cp_loss = torch.mean(cp_dist)
-            r_cp_loss1 = torch.max(cp_dist)
-            ends = cp[:, 0] - cp[:, -1]
-            r_ends_loss = torch.norm(ends, dim=-1) + torch.clamp(-10 * ends[:, 1], min=0)
-            r_db_loss = torch.mean(db * torch.log(db + 1e-8))
+            #r_w_loss = torch.mean(w[:, 1:-1])
+            #cp_dist = torch.norm(cp[:, 1:] - cp[:, :-1], dim=-1)
+            #r_cp_loss = torch.mean(cp_dist)
+            #r_cp_loss1 = torch.max(cp_dist)
+            #ends = cp[:, 0] - cp[:, -1]
+            #r_ends_loss = torch.norm(ends, dim=-1) + torch.clamp(-10 * ends[:, 1], min=0)
+            #r_db_loss = torch.mean(db * torch.log(db + 1e-8))
 
             # Add closue penalty
-            closure_loss = constraint.closure_constraint(cp)
-            lambda_closure = 0.1 # Adjust this hyperparameter as needed
+            #closure_loss = constraint.closure_constraint(cp)
+            #lambda_closure = 0.1 # Adjust this hyperparameter as needed
 
-            r_loss = r_w_loss + r_cp_loss + 0 * r_cp_loss1 + r_ends_loss + 0 * r_db_loss + lambda_closure * closure_loss
+            #r_loss = r_w_loss + r_cp_loss + 0 * r_cp_loss1 + r_ends_loss + 0 * r_db_loss + lambda_closure * closure_loss
 
             # gaussian loss for Q (for generator update)
-            q_mean = q_fake[:, 0, :]
-            q_logstd = q_fake[:, 1, :]
-            epsilon = (y_latent - q_mean) / (torch.exp(q_logstd) + EPSILON)
-            q_loss = q_logstd + 0.5 * torch.square(epsilon)
-            q_loss = torch.mean(q_loss)
+            #q_mean = q_fake[:, 0, :]
+            #q_logstd = q_fake[:, 1, :]
+            #epsilon = (y_latent - q_mean) / (torch.exp(q_logstd) + EPSILON)
+            #q_loss = q_logstd + 0.5 * torch.square(epsilon)
+            #q_loss = torch.mean(q_loss)
 
-            g_total_loss = g_loss + 10 * r_loss + q_loss
+            g_total_loss = g_loss# + 10 * r_loss + q_loss
             g_total_loss.mean().backward()  # .mean() reduces loss to scalar 
             self.optim_G.step()
 
@@ -158,8 +158,8 @@ class GANtrainer:
             writer.add_scalar('D_loss_for_fake', d_loss_fake.item(), global_step=global_step)
             writer.add_scalar('G_loss', g_loss.item(), global_step=global_step)
             writer.add_scalar('Q_loss', q_loss.item(), global_step=global_step)
-            writer.add_scalar('R_loss', r_loss.mean().item(), global_step=global_step)
-            writer.add_scalar('Closure_loss', closure_loss.item(), global_step=global_step)
+            #writer.add_scalar('R_loss', r_loss.mean().item(), global_step=global_step)
+            #writer.add_scalar('Closure_loss', closure_loss.item(), global_step=global_step)
 
 
             # Add the running losses to the total losses

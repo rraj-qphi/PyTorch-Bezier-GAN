@@ -57,7 +57,7 @@ if __name__ == "__main__":
     N_POINTS = 192
     BEZIER_DEGREE = 31
     BATCH_SIZE = 32
-    LR = 0.0002
+    LR = 0.0001
 
     # create training dataloader
     data_loader, X_shape = create_dataloader(data_dir='data', 
@@ -83,7 +83,7 @@ if __name__ == "__main__":
 
     #optimizers
     optim_D = torch.optim.Adam(params=model_D.parameters(),
-                               lr=LR,
+                               lr=LR * 2,
                                betas=(0.5, 0.999))
     optim_G = torch.optim.Adam(params=model_G.parameters(),
                                lr=LR,
