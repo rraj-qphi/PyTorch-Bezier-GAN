@@ -1,6 +1,5 @@
 import torch
 import torch.nn as nn
-import torch.nn.functional as F
 import numpy as np
 import matplotlib.pyplot as plt
 from timeit import default_timer as timer
@@ -12,7 +11,6 @@ from utils import *
 #from plot_samples import *
 from data_setup import create_dataloader
 from utils import training_time
-#import Airfoil
 
 import argparse
 import glob
@@ -58,7 +56,7 @@ if __name__ == "__main__":
     NOISE_DIM = args.noise
     N_POINTS = 192
     BEZIER_DEGREE = 31
-    BATCH_SIZE = 64
+    BATCH_SIZE = 32
     LR = 0.0002
 
     # create training dataloader
@@ -72,12 +70,13 @@ if __name__ == "__main__":
     print(f"Device is {device}")
 
     #generator model
-    model_G = Generator().to(device)
+    model_G = Generator(latent_dim=LATENT_DIM,
+                        noise_dim=NOISE_DIM).to(device)
     #discriminator model
-    model_D = Discriminator().to(device)
+    model_D = Discriminator(latent_dim=LATENT_DIM).to(device)
 
     # Set number of epochs
-    NUM_EPOCHS = 1000
+    NUM_EPOCHS = 50
 
     # Set loss functions
     loss_fn = nn.BCEWithLogitsLoss()

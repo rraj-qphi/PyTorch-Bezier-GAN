@@ -19,9 +19,9 @@ import os
 class Discriminator(nn.Module):
     def __init__(
             self,
+            latent_dim: int,
             input_shape: int=1,
             depth: int=64,
-            latent_dim: int=3,
             kernel_size: int | Tuple=(4,2),
             stride: int | Tuple=1,
             dropout: float=0.4
@@ -114,8 +114,8 @@ class Discriminator(nn.Module):
 
 class Generator(nn.Module):
     def __init__(self,
-                 latent_dim: int=3,
-                 noise_dim: int=10,
+                 latent_dim: int,
+                 noise_dim: int,
                  n_points: int=192,
                  bezier_degree: int=31,
                  bounds: int | Tuple=(0.0, 1.0),
@@ -188,9 +188,15 @@ class Generator(nn.Module):
         cp = nn.functional.tanh(self.cp_conv2d(cpw)).squeeze(1) #-> [batch_size, bezier_degree+1, 2]
         #print(f"cp is {cp.shape}")
 
+        # Ensures closure by making the last control point equal to the first
+        #cp = torch.cat([cp, cp[:, :1]], dim=1) # Append first point as last point
+
         # weights
         w = nn.functional.softmax(self.w_conv2d(cpw), dim=-1).squeeze(1) #-> [batch_size, bezier_degree+1, 1]
         #print(f"w is {w.shape}")
+
+        # Added change: ensures weight for teh last control point is equal to first
+        #w = torch.cat([w, w[:, :1]], dim=1) # Append first weght as last weight
 
         # Parameters at data points
         db = nn.functional.softmax(self.db_gen(cz), dim=1) # -> [batch_size, n_points-1]
@@ -305,7 +311,7 @@ class Generator(nn.Module):
             #print(f"Shape of w in inf_m is {w.shape}"
 
         # randomly samples indices
-        sample_indices = np.random.choice(batch_size, num_samples, replace=False)
+        sample_indices = np.random.choice(batch_size, num_samples, replace=True)
 
         for i, idx in enumerate(sample_indices):
             row = i // grid_size

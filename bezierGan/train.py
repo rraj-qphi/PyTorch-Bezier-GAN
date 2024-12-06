@@ -12,6 +12,9 @@ from tqdm.auto import tqdm
 
 import os
 
+from . import constraint
+#from constraint import closure_constraint
+
 class GANtrainer:
     def __init__(self,
                  latent_dim: int,
@@ -132,7 +135,12 @@ class GANtrainer:
             ends = cp[:, 0] - cp[:, -1]
             r_ends_loss = torch.norm(ends, dim=-1) + torch.clamp(-10 * ends[:, 1], min=0)
             r_db_loss = torch.mean(db * torch.log(db + 1e-8))
-            r_loss = r_w_loss + r_cp_loss + 0 * r_cp_loss1 + r_ends_loss + 0 * r_db_loss
+
+            # Add closue penalty
+            closure_loss = constraint.closure_constraint(cp)
+            lambda_closure = 0.1 # Adjust this hyperparameter as needed
+
+            r_loss = r_w_loss + r_cp_loss + 0 * r_cp_loss1 + r_ends_loss + 0 * r_db_loss + lambda_closure * closure_loss
 
             # gaussian loss for Q (for generator update)
             q_mean = q_fake[:, 0, :]
@@ -151,6 +159,7 @@ class GANtrainer:
             writer.add_scalar('G_loss', g_loss.item(), global_step=global_step)
             writer.add_scalar('Q_loss', q_loss.item(), global_step=global_step)
             writer.add_scalar('R_loss', r_loss.mean().item(), global_step=global_step)
+            writer.add_scalar('Closure_loss', closure_loss.item(), global_step=global_step)
 
 
             # Add the running losses to the total losses
@@ -201,7 +210,7 @@ class GANtrainer:
             #print(f"Epoch {epoch+1}/{epochs}, D_loss: {D_loss:.4f}, G_loss: {G_loss:.4f}")
 
             # Save intervals for models
-            save_interval = 5
+            save_interval = 50
             if save_interval > 0 and (epoch + 1) % save_interval == 0:
                 model_path = os.path.join(directory, f"model_epoch_{epoch+1}.pth")
                 self.save_model(path=model_path)
@@ -270,20 +279,20 @@ class GANtrainer:
             if isinstance(latent, int):
                 N = latent
                 latent = torch.FloatTensor(N, self.latent_dim).uniform_(*self.bound).to(self.device)
-                print(f"Shape of the latent in 'isinstance' is not {latent.shape}")
+                #print(f"Shape of the latent in 'isinstance' is not {latent.shape}")
 
                 noise = torch.FloatTensor(N, self.noise_dim).normal_(0, 0,5).to(self.device)
-                print(f"Shape of the noise in 'isinstance' is {noise.shape}")
+                #print(f"Shape of the noise in 'isinstance' is {noise.shape}")
             else:
                 N = latent.shape[0]
                 latent = torch.FloatTensor(latent).to(self.device)
-                print(f"Shape of the latent in 'else' is {latent.shape}")
+                #print(f"Shape of the latent in 'else' is {latent.shape}")
                 if noise is not None:
                     noise = torch.FloatTensor(noise).to(self.device)
-                    print(f"Shape of the noise in 'else noise not none' is {noise.shape}")
+                    #print(f"Shape of the noise in 'else noise not none' is {noise.shape}")
                 else:
                     noise = torch.zeros(N, self.noise_dim).to(self.device)
-                    print(f"Shape of the noise in 'else noise is none' is {noise.shape}")
+                    #print(f"Shape of the noise in 'else noise is none' is {noise.shape}")
 
             # Generate fake samples
             x_fake, p, w, _, _ = self.model_G(latent, noise)
