@@ -76,14 +76,14 @@ if __name__ == "__main__":
     model_D = Discriminator(latent_dim=LATENT_DIM).to(device)
 
     # Set number of epochs
-    NUM_EPOCHS = 50
+    NUM_EPOCHS = 1000
 
     # Set loss functions
     loss_fn = nn.BCEWithLogitsLoss()
 
     #optimizers
     optim_D = torch.optim.Adam(params=model_D.parameters(),
-                               lr=LR * 2,
+                               lr=LR * 1.5,
                                betas=(0.5, 0.999))
     optim_G = torch.optim.Adam(params=model_G.parameters(),
                                lr=LR,

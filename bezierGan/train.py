@@ -132,8 +132,8 @@ class GANtrainer:
             #cp_dist = torch.norm(cp[:, 1:] - cp[:, :-1], dim=-1)
             #r_cp_loss = torch.mean(cp_dist)
             #r_cp_loss1 = torch.max(cp_dist)
-            #ends = cp[:, 0] - cp[:, -1]
-            #r_ends_loss = torch.norm(ends, dim=-1) + torch.clamp(-10 * ends[:, 1], min=0)
+            ends = cp[:, 0] - cp[:, -1]
+            r_ends_loss = torch.norm(ends, dim=-1) + torch.clamp(-10 * ends[:, 1], min=0)
             #r_db_loss = torch.mean(db * torch.log(db + 1e-8))
 
             # Add closue penalty
@@ -141,6 +141,7 @@ class GANtrainer:
             #lambda_closure = 0.1 # Adjust this hyperparameter as needed
 
             #r_loss = r_w_loss + r_cp_loss + 0 * r_cp_loss1 + r_ends_loss + 0 * r_db_loss + lambda_closure * closure_loss
+            
 
             # gaussian loss for Q (for generator update)
             #q_mean = q_fake[:, 0, :]
@@ -149,7 +150,8 @@ class GANtrainer:
             #q_loss = q_logstd + 0.5 * torch.square(epsilon)
             #q_loss = torch.mean(q_loss)
 
-            g_total_loss = g_loss# + 10 * r_loss + q_loss
+            #g_total_loss = g_loss# + 10 * r_loss + q_loss
+            g_total_loss = g_loss + r_ends_loss * 10
             g_total_loss.mean().backward()  # .mean() reduces loss to scalar 
             self.optim_G.step()
 
