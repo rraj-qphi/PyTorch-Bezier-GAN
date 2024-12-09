@@ -6,17 +6,16 @@ Author(s): Rohit Raj (rohit.raj@ihs.uni-stuttgart.de)
 import numpy as np
 import matplotlib.pyplot as plt
 from matplotlib import cm
-import itertools
 
 import torch
 import torch.utils
-import torch.utils.tensorboard
+from torch.utils.tensorboard import SummaryWriter
 
 import io
 from PIL import Image
 from torchvision.transforms import ToTensor
 
-from .bezierGan.bezier import rational_bezier_curve
+from .bezier import rational_bezier_curve
 
 
 
@@ -146,7 +145,7 @@ from .bezierGan.bezier import rational_bezier_curve
 
 
 def log_airfoil_images(writer: torch.utils.tensorboard,
-                       generator: torch.Module,
+                       generator: torch.nn.Module,
                        latent_dim: int,
                        noise_dim: int,
                        device: torch.device,

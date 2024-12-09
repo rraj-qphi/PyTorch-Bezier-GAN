@@ -12,7 +12,8 @@ from tqdm.auto import tqdm
 
 import os
 
-from . import constraint
+#from . import constraint
+from . import plot_samples 
 #from constraint import closure_constraint
 
 class GANtrainer:
@@ -132,8 +133,9 @@ class GANtrainer:
             #cp_dist = torch.norm(cp[:, 1:] - cp[:, :-1], dim=-1)
             #r_cp_loss = torch.mean(cp_dist)
             #r_cp_loss1 = torch.max(cp_dist)
-            ends = cp[:, 0] - cp[:, -1]
-            r_ends_loss = torch.norm(ends, dim=-1) + torch.clamp(-10 * ends[:, 1], min=0)
+            ends = cp[:, 0, :] - cp[:, -1, :]
+            r_ends_loss = torch.mean(ends, dim=-1) + torch.clamp(-10 * ends[:, 1], min=0)
+            #r_ends_loss = torch.mean(torch.sum(ends)**2, dim=1)
             #r_db_loss = torch.mean(db * torch.log(db + 1e-8))
 
             # Add closue penalty
@@ -151,7 +153,7 @@ class GANtrainer:
             #q_loss = torch.mean(q_loss)
 
             #g_total_loss = g_loss# + 10 * r_loss + q_loss
-            g_total_loss = g_loss + r_ends_loss * 10
+            g_total_loss = g_loss + r_ends_loss * 5
             g_total_loss.mean().backward()  # .mean() reduces loss to scalar 
             self.optim_G.step()
 
@@ -209,6 +211,14 @@ class GANtrainer:
             # Print the loss values every 5th step
             if global_step % 5 == 0:
                 print(f"Epoch {epoch+1}/{epochs}, D_loss: {D_loss:.4f}, G_loss: {G_loss:.4f}")
+                print(f'Writing the Epoch_{epoch+1} to Writer...')
+                plot_samples.log_airfoil_images(writer=writer,
+                                                generator=self.model_G,
+                                                latent_dim=self.latent_dim,
+                                                noise_dim=self.noise_dim,
+                                                device=self.device,
+                                                bound=self.bound,
+                                                global_step=global_step)
             #print(f"Epoch {epoch+1}/{epochs}, D_loss: {D_loss:.4f}, G_loss: {G_loss:.4f}")
 
             # Save intervals for models

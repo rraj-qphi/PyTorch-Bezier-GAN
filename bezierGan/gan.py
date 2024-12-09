@@ -142,7 +142,7 @@ class Generator(nn.Module):
         #self.dim_cpw = int((self.bezier_degree + 1) / 8)
         self.input_dim = self.latent_dim + self.noise_dim if self.noise_dim > 0 else self.latent_dim
         self.depth_cpw = 32 * 8
-        self.dim_cpw = int((bezier_degree + 1) / 8)
+        self.dim_cpw = int((bezier_degree + 2) / 8)
 
         self.gen1 = nn.Sequential(
             self._linear_block(self.input_dim, 1024),
@@ -189,14 +189,16 @@ class Generator(nn.Module):
         #print(f"cp is {cp.shape}")
 
         # Ensures closure by making the last control point equal to the first
-        #cp = torch.cat([cp, cp[:, :1]], dim=1) # Append first point as last point
+        cp = torch.cat([cp, cp[:, :1, :]], dim=1) # Append first point as last point
+        #print(f"cp is {cp.shape}")
 
         # weights
         w = nn.functional.softmax(self.w_conv2d(cpw), dim=-1).squeeze(1) #-> [batch_size, bezier_degree+1, 1]
         #print(f"w is {w.shape}")
 
         # Added change: ensures weight for teh last control point is equal to first
-        #w = torch.cat([w, w[:, :1]], dim=1) # Append first weght as last weight
+        w = torch.cat([w, w[:, :1]], dim=1) # Append first weight as last weight
+        #print(f"w is {w.shape}")
 
         # Parameters at data points
         db = nn.functional.softmax(self.db_gen(cz), dim=1) # -> [batch_size, n_points-1]
@@ -209,7 +211,7 @@ class Generator(nn.Module):
 
         # Bezier layer
         # Compute vaues of basis functions at data points
-        num_control_points = self.bezier_degree + 1
+        num_control_points = self.bezier_degree + 2
         #print(f"num_control_points is {num_control_points}")
         lbs = ub.repeat(1, 1, num_control_points)
         #print(f"lbs is {lbs.shape}")
