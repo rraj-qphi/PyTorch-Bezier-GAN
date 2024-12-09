@@ -15,3 +15,7 @@ This work is re-construction of Bezier-GAN by Wei chen. This generated code is w
 ![synthesized_samples](./synthesized_airfoils_50.svg)
 
 This is result without any regularization.
+
+## Synthesized samples after training 100 steps and with weight and end point regularization
+
+![regularized_ samples](./synthesized_airfoils_100.svg)

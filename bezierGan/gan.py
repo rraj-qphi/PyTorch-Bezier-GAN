@@ -325,6 +325,9 @@ class Generator(nn.Module):
             #lower_surface = np.array([rational_bezier_curve(ti, dp[i, 96:], w[i]) for ti in t])
             curve_points = np.array([rational_bezier_curve(t, dp[idx, :, :], w[idx, :, :]) for t in t_values])
 
+            # appending first point to the end point
+            curve_points = np.vstack([curve_points, curve_points[0]])
+
             # Plot the airfoils
             axs[row, col].plot(curve_points[:, 0], curve_points[:, 1], 'b-', linewidth=0.8)
             #axs[row, col].plot(dp[i, :, 0], dp[i, :, 1], 'ro-')#, linewidth=0.8)

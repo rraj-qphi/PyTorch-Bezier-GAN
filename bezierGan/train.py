@@ -129,7 +129,7 @@ class GANtrainer:
             g_loss = self.loss_fn(d_fake, real_labels)
 
             # Regularization losses
-            #r_w_loss = torch.mean(w[:, 1:-1])
+            r_w_loss = torch.mean(w[:, 1:-1])
             #cp_dist = torch.norm(cp[:, 1:] - cp[:, :-1], dim=-1)
             #r_cp_loss = torch.mean(cp_dist)
             #r_cp_loss1 = torch.max(cp_dist)
@@ -142,7 +142,7 @@ class GANtrainer:
             #closure_loss = constraint.closure_constraint(cp)
             #lambda_closure = 0.1 # Adjust this hyperparameter as needed
 
-            #r_loss = r_w_loss + r_cp_loss + 0 * r_cp_loss1 + r_ends_loss + 0 * r_db_loss + lambda_closure * closure_loss
+            r_loss = r_w_loss + r_ends_loss # + r_cp_loss + 0 * r_cp_loss1 +  + 0 * r_db_loss
             
 
             # gaussian loss for Q (for generator update)
@@ -153,7 +153,7 @@ class GANtrainer:
             #q_loss = torch.mean(q_loss)
 
             #g_total_loss = g_loss# + 10 * r_loss + q_loss
-            g_total_loss = g_loss + r_ends_loss * 5
+            g_total_loss = g_loss + r_loss * 5
             g_total_loss.mean().backward()  # .mean() reduces loss to scalar 
             self.optim_G.step()
 
