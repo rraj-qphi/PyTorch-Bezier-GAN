@@ -238,7 +238,7 @@ class GANtrainer:
             #print(f"Epoch {epoch+1}/{epochs}, D_loss: {D_loss:.4f}, G_loss: {G_loss:.4f}")
 
             # Save intervals for models
-            save_interval = 5
+            save_interval = 100
             if save_interval > 0 and (epoch + 1) % save_interval == 0:
                 model_path = os.path.join(directory, f"checkpoints/model_epoch_{epoch+1}.pth")
                 self.save_model(epoch=epoch,

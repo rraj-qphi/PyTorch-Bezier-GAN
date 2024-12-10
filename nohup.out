@@ -1,50 +1,5 @@
-2024-12-07 20:07:30.849127: I tensorflow/core/util/port.cc:113] oneDNN custom operations are on. You may see slightly different numerical results due to floating-point round-off errors from different computation orders. To turn them off, set the environment variable `TF_ENABLE_ONEDNN_OPTS=0`.
-2024-12-07 20:07:30.932540: I tensorflow/core/platform/cpu_feature_guard.cc:210] This TensorFlow binary is optimized to use available CPU instructions in performance-critical operations.
-To enable the following instructions: AVX2 AVX512F AVX512_VNNI FMA, in other operations, rebuild TensorFlow with the appropriate compiler flags.
-2024-12-07 20:07:33.119447: W tensorflow/compiler/tf2tensorrt/utils/py_utils.cc:38] TF-TRT Warning: Could not find TensorRT
-Device is cuda
-Training the model.......
-Data loader created.......
-  0%|          | 0/100 [00:00<?, ?it/s]/mnt/fs2/home/rraj/.local/lib/python3.11/site-packages/torch/nn/modules/conv.py:454: UserWarning: Using padding='same' with even kernel lengths and odd dilation may require a zero-padded copy of the input be created (Triggered internally at ../aten/src/ATen/native/Convolution.cpp:1031.)
-  return F.conv2d(input, weight, bias, self.stride,
-  1%|          | 1/100 [00:17<28:40, 17.38s/it]  2%|▏         | 2/100 [00:34<27:47, 17.01s/it]  3%|▎         | 3/100 [00:50<27:19, 16.90s/it]  4%|▍         | 4/100 [01:07<27:00, 16.88s/it]  5%|▌         | 5/100 [01:26<27:57, 17.66s/it]Epoch 5/100, D_loss: 98.1847, G_loss: 42.0479
-  6%|▌         | 6/100 [01:43<27:24, 17.50s/it]  7%|▋         | 7/100 [02:00<26:47, 17.28s/it]  8%|▊         | 8/100 [02:17<26:17, 17.15s/it]  9%|▉         | 9/100 [02:34<25:52, 17.06s/it] 10%|█         | 10/100 [02:53<26:22, 17.58s/it]Epoch 10/100, D_loss: 88.7649, G_loss: 50.2897
- 11%|█         | 11/100 [03:10<25:45, 17.37s/it] 12%|█▏        | 12/100 [03:27<25:15, 17.22s/it] 13%|█▎        | 13/100 [03:43<24:49, 17.12s/it] 14%|█▍        | 14/100 [04:00<24:26, 17.05s/it] 15%|█▌        | 15/100 [04:19<24:52, 17.56s/it]Epoch 15/100, D_loss: 73.7957, G_loss: 63.2370
- 16%|█▌        | 16/100 [04:36<24:18, 17.36s/it] 17%|█▋        | 17/100 [04:53<23:49, 17.22s/it] 18%|█▊        | 18/100 [05:10<23:23, 17.12s/it] 19%|█▉        | 19/100 [05:27<23:01, 17.05s/it] 20%|██        | 20/100 [05:46<23:29, 17.62s/it]Epoch 20/100, D_loss: 60.5404, G_loss: 85.6268
- 21%|██        | 21/100 [06:02<22:54, 17.40s/it] 22%|██▏       | 22/100 [06:19<22:25, 17.25s/it] 23%|██▎       | 23/100 [06:36<21:59, 17.14s/it] 24%|██▍       | 24/100 [06:53<21:36, 17.06s/it] 25%|██▌       | 25/100 [07:12<21:56, 17.56s/it]Epoch 25/100, D_loss: 55.1647, G_loss: 90.5961
- 26%|██▌       | 26/100 [07:29<21:26, 17.38s/it] 27%|██▋       | 27/100 [07:46<20:57, 17.23s/it] 28%|██▊       | 28/100 [08:03<20:33, 17.13s/it] 29%|██▉       | 29/100 [08:19<20:11, 17.06s/it] 30%|███       | 30/100 [08:38<20:33, 17.62s/it]Epoch 30/100, D_loss: 54.9798, G_loss: 102.4637
- 31%|███       | 31/100 [08:55<20:00, 17.41s/it] 32%|███▏      | 32/100 [09:12<19:33, 17.25s/it] 33%|███▎      | 33/100 [09:29<19:08, 17.14s/it] 34%|███▍      | 34/100 [09:46<18:46, 17.07s/it] 35%|███▌      | 35/100 [10:05<19:02, 17.58s/it]Epoch 35/100, D_loss: 43.3472, G_loss: 128.8474
- 36%|███▌      | 36/100 [10:22<18:33, 17.40s/it] 37%|███▋      | 37/100 [10:39<18:11, 17.33s/it] 38%|███▊      | 38/100 [10:56<17:53, 17.32s/it] 39%|███▉      | 39/100 [11:13<17:35, 17.31s/it] 40%|████      | 40/100 [11:35<18:28, 18.48s/it]Epoch 40/100, D_loss: 41.7622, G_loss: 145.4283
- 41%|████      | 41/100 [11:52<17:47, 18.09s/it] 42%|████▏     | 42/100 [12:09<17:14, 17.84s/it] 43%|████▎     | 43/100 [12:26<16:45, 17.65s/it] 44%|████▍     | 44/100 [12:44<16:21, 17.52s/it] 45%|████▌     | 45/100 [13:04<16:53, 18.42s/it]Epoch 45/100, D_loss: 48.7652, G_loss: 129.0157
- 46%|████▌     | 46/100 [13:21<16:14, 18.06s/it] 47%|████▋     | 47/100 [13:38<15:43, 17.80s/it] 48%|████▊     | 48/100 [13:56<15:16, 17.62s/it] 49%|████▉     | 49/100 [14:13<14:52, 17.49s/it] 50%|█████     | 50/100 [16:01<37:20, 44.81s/it]Epoch 50/100, D_loss: 39.5843, G_loss: 149.8420
-Directory already exists: ./trained_gan/3_10
-Model saved to: ./trained_gan/3_10/model_epoch_50.pth
-Model saved in path: ./trained_gan/3_10/model_epoch_50.pth
- 51%|█████     | 51/100 [16:18<29:46, 36.46s/it] 52%|█████▏    | 52/100 [16:36<24:31, 30.66s/it] 53%|█████▎    | 53/100 [16:53<20:50, 26.61s/it] 54%|█████▍    | 54/100 [17:10<18:14, 23.79s/it] 55%|█████▌    | 55/100 [17:31<17:08, 22.85s/it]Epoch 55/100, D_loss: 50.5103, G_loss: 151.3076
- 56%|█████▌    | 56/100 [17:48<15:29, 21.12s/it] 57%|█████▋    | 57/100 [18:05<14:17, 19.94s/it] 58%|█████▊    | 58/100 [18:22<13:23, 19.12s/it] 59%|█████▉    | 59/100 [18:39<12:39, 18.53s/it] 60%|██████    | 60/100 [18:59<12:32, 18.81s/it]Epoch 60/100, D_loss: 40.5420, G_loss: 163.0339
- 61%|██████    | 61/100 [19:16<11:54, 18.33s/it] 62%|██████▏   | 62/100 [19:33<11:24, 18.01s/it] 63%|██████▎   | 63/100 [19:50<10:57, 17.78s/it] 64%|██████▍   | 64/100 [20:08<10:34, 17.62s/it] 65%|██████▌   | 65/100 [20:28<10:47, 18.51s/it]Epoch 65/100, D_loss: 41.7892, G_loss: 174.3759
- 66%|██████▌   | 66/100 [20:45<10:16, 18.12s/it] 67%|██████▋   | 67/100 [21:03<09:49, 17.86s/it] 68%|██████▊   | 68/100 [21:20<09:25, 17.67s/it] 69%|██████▉   | 69/100 [21:37<09:03, 17.54s/it] 70%|███████   | 70/100 [21:58<09:14, 18.49s/it]Epoch 70/100, D_loss: 36.8379, G_loss: 184.0310
- 71%|███████   | 71/100 [22:15<08:45, 18.11s/it] 72%|███████▏  | 72/100 [22:32<08:19, 17.84s/it] 73%|███████▎  | 73/100 [22:49<07:56, 17.65s/it] 74%|███████▍  | 74/100 [23:06<07:32, 17.41s/it] 75%|███████▌  | 75/100 [23:25<07:26, 17.88s/it]Epoch 75/100, D_loss: 35.5838, G_loss: 191.6095
- 76%|███████▌  | 76/100 [23:42<07:02, 17.60s/it] 77%|███████▋  | 77/100 [23:59<06:39, 17.38s/it] 78%|███████▊  | 78/100 [24:16<06:18, 17.22s/it] 79%|███████▉  | 79/100 [24:33<06:00, 17.19s/it] 80%|████████  | 80/100 [24:54<06:04, 18.25s/it]Epoch 80/100, D_loss: 37.5146, G_loss: 191.2785
- 81%|████████  | 81/100 [25:11<05:40, 17.95s/it] 82%|████████▏ | 82/100 [25:28<05:19, 17.74s/it] 83%|████████▎ | 83/100 [25:46<04:58, 17.58s/it] 84%|████████▍ | 84/100 [26:03<04:39, 17.48s/it] 85%|████████▌ | 85/100 [26:24<04:39, 18.63s/it]Epoch 85/100, D_loss: 36.5676, G_loss: 181.8450
- 86%|████████▌ | 86/100 [26:41<04:14, 18.20s/it] 87%|████████▋ | 87/100 [26:59<03:52, 17.92s/it] 88%|████████▊ | 88/100 [27:16<03:32, 17.72s/it] 89%|████████▉ | 89/100 [27:33<03:13, 17.57s/it] 90%|█████████ | 90/100 [27:54<03:05, 18.57s/it]Epoch 90/100, D_loss: 35.8870, G_loss: 210.9483
- 91%|█████████ | 91/100 [28:11<02:43, 18.18s/it] 92%|█████████▏| 92/100 [28:28<02:23, 17.89s/it] 93%|█████████▎| 93/100 [28:46<02:03, 17.67s/it] 94%|█████████▍| 94/100 [29:03<01:44, 17.50s/it] 95%|█████████▌| 95/100 [29:24<01:33, 18.62s/it]Epoch 95/100, D_loss: 35.7959, G_loss: 204.6926
- 96%|█████████▌| 96/100 [29:41<01:12, 18.21s/it] 97%|█████████▋| 97/100 [29:58<00:53, 17.92s/it] 98%|█████████▊| 98/100 [30:16<00:35, 17.70s/it] 99%|█████████▉| 99/100 [30:33<00:17, 17.56s/it]100%|██████████| 100/100 [32:23<00:00, 45.24s/it]100%|██████████| 100/100 [32:23<00:00, 19.43s/it]
-Epoch 100/100, D_loss: 35.0678, G_loss: 211.6260
-Directory already exists: ./trained_gan/3_10
-Model saved to: ./trained_gan/3_10/model_epoch_100.pth
-Model saved in path: ./trained_gan/3_10/model_epoch_100.pth
-Total time on cuda:  1943.205 seconds
-Plotting synthesized shapes.......
-Figure saved to ./trained_gan/3_10/synthesized/synthesized_airfoils_100.svg
-Synthesized shapes plotted as svg.......
-2024-12-07 21:06:28.109820: I tensorflow/core/util/port.cc:113] oneDNN custom operations are on. You may see slightly different numerical results due to floating-point round-off errors from different computation orders. To turn them off, set the environment variable `TF_ENABLE_ONEDNN_OPTS=0`.
-2024-12-07 21:06:28.146415: I tensorflow/core/platform/cpu_feature_guard.cc:210] This TensorFlow binary is optimized to use available CPU instructions in performance-critical operations.
-To enable the following instructions: AVX2 AVX512F AVX512_VNNI FMA, in other operations, rebuild TensorFlow with the appropriate compiler flags.
-2024-12-07 21:06:30.266403: W tensorflow/compiler/tf2tensorrt/utils/py_utils.cc:38] TF-TRT Warning: Could not find TensorRT
-Device is cuda
-Evaluating the model.......
-Latest saved model: ./trained_gan/3_10/model_epoch_100.pth
-Plotting synthesized shapes.......
-Figure saved to ./trained_gan/3_10/synthesized/synthesized_airfoils_100.svg
-Synthesized shapes plotted as svg.......
+2024-12-10 13:28:06.508269: I tensorflow/core/platform/cpu_feature_guard.cc:210] This TensorFlow binary is optimized to use available CPU instructions in performance-critical operations.
+To enable the following instructions: AVX2 FMA, in other operations, rebuild TensorFlow with the appropriate compiler flags.
+2024-12-10 13:28:07.851189: W tensorflow/compiler/tf2tensorrt/utils/py_utils.cc:38] TF-TRT Warning: Could not find TensorRT
+/mnt/scratch/rraj/dfg/coding/GAN/bezierGAN/PyTorch-Bezier-GAN/bezierGan/train.py:376: FutureWarning: You are using `torch.load` with `weights_only=False` (the current default value), which uses the default pickle module implicitly. It is possible to construct malicious pickle data which will execute arbitrary code during unpickling (See https://github.com/pytorch/pytorch/blob/main/SECURITY.md#untrusted-models for more details). In a future release, the default value for `weights_only` will be flipped to `True`. This limits the functions that could be executed during unpickling. Arbitrary objects will no longer be allowed to be loaded via this mode unless they are explicitly allowlisted by the user via `torch.serialization.add_safe_globals`. We recommend you start setting `weights_only=True` for any use case where you don't have full control of the loaded file. Please open an issue on GitHub for any issues related to this experimental feature.
+  checkpoint = torch.load(checkpoint_path)

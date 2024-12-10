@@ -76,7 +76,7 @@ if __name__ == "__main__":
     model_D = Discriminator(latent_dim=LATENT_DIM).to(device)
 
     # Set number of epochs
-    NUM_EPOCHS = 100
+    NUM_EPOCHS = 2000
 
     # Set loss functions
     loss_fn = nn.BCEWithLogitsLoss()
