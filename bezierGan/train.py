@@ -11,6 +11,7 @@ from tqdm.auto import tqdm
 #from typing import tuple
 
 import os
+import glob
 
 #from . import constraint
 from . import plot_samples 
@@ -130,8 +131,8 @@ class GANtrainer:
 
             # Regularization losses
             r_w_loss = torch.mean(w[:, 1:-1])
-            #cp_dist = torch.norm(cp[:, 1:] - cp[:, :-1], dim=-1)
-            #r_cp_loss = torch.mean(cp_dist)
+            cp_dist = torch.norm(cp[:, 1:] - cp[:, :-1], dim=-1)
+            r_cp_loss = torch.mean(cp_dist)
             #r_cp_loss1 = torch.max(cp_dist)
             ends = cp[:, 0, :] - cp[:, -1, :]
             r_ends_loss = torch.mean(ends, dim=-1) + torch.clamp(-10 * ends[:, 1], min=0)
@@ -142,22 +143,22 @@ class GANtrainer:
             #closure_loss = constraint.closure_constraint(cp)
             #lambda_closure = 0.1 # Adjust this hyperparameter as needed
 
-            r_loss = r_w_loss + r_ends_loss # + r_cp_loss + 0 * r_cp_loss1 +  + 0 * r_db_loss
+            r_loss = r_w_loss + r_ends_loss + r_cp_loss #+ 0 * r_cp_loss1 +  + 0 * r_db_loss
             
 
             # gaussian loss for Q (for generator update)
-            #q_mean = q_fake[:, 0, :]
-            #q_logstd = q_fake[:, 1, :]
-            #epsilon = (y_latent - q_mean) / (torch.exp(q_logstd) + EPSILON)
-            #q_loss = q_logstd + 0.5 * torch.square(epsilon)
-            #q_loss = torch.mean(q_loss)
+            q_mean = q_fake[:, 0, :]
+            q_logstd = q_fake[:, 1, :]
+            epsilon = (y_latent - q_mean) / (torch.exp(q_logstd) + EPSILON)
+            q_loss = q_logstd + 0.5 * torch.square(epsilon)
+            q_loss = torch.mean(q_loss)
 
             #g_total_loss = g_loss# + 10 * r_loss + q_loss
-            g_total_loss = g_loss + r_loss * 5
+            g_total_loss = g_loss + r_loss * 5 + q_loss
             g_total_loss.mean().backward()  # .mean() reduces loss to scalar 
             self.optim_G.step()
 
-            # Write the informations to TEnsorbaord summarywriter
+            # Write the informations to Tensorboard summarywriter
             writer.add_scalar('D_loss_for_real', d_loss_real.item(), global_step=global_step)
             writer.add_scalar('D_loss_for_fake', d_loss_fake.item(), global_step=global_step)
             writer.add_scalar('G_loss', g_loss.item(), global_step=global_step)
@@ -189,16 +190,31 @@ class GANtrainer:
         """
         # Create empty results dictionary
         results = {"D_loss": [],
-                "G_loss": []}
+                   "G_loss": []}
         
-        # global step counter
-        global_step = 0
+
+        latest_checkpoint = self.find_last_checkpoint(checkpoint_dir=f'{directory}/checkpoints')
+
+        if latest_checkpoint:
+            epoch, global_step = self.load_checkpoint(checkpoint_path=latest_checkpoint)
+            #print(f"Previous training found with epoch_{latest_checkpoint}")
+            if epoch >= epochs:
+                print(f"Training already completed till epoch {latest_checkpoint}. Loading checkpoint....")
+                return # skip training and proceed for evaluation
+            else:
+                print(f"Resuming training from epoch {epoch+1}...")
+                start_epoch = epoch + 1
+                
+        else:
+            # global step counter and beginning of training
+            global_step = 0
+            start_epoch = 0
 
         # Tensorboard Summarywriter for progress visualization 
         writer = SummaryWriter(f"{directory}/logs")
         
         # Loop through training steps for given number of epochs
-        for epoch in tqdm(range(epochs)):
+        for epoch in tqdm(range(start_epoch, epochs)):
             # Increment global step
             global_step += 1
             D_loss, G_loss = self.train_step(writer=writer,
@@ -222,11 +238,13 @@ class GANtrainer:
             #print(f"Epoch {epoch+1}/{epochs}, D_loss: {D_loss:.4f}, G_loss: {G_loss:.4f}")
 
             # Save intervals for models
-            save_interval = 50
+            save_interval = 5
             if save_interval > 0 and (epoch + 1) % save_interval == 0:
-                model_path = os.path.join(directory, f"model_epoch_{epoch+1}.pth")
-                self.save_model(path=model_path)
-                print(f"Model saved in path: {model_path}")
+                model_path = os.path.join(directory, f"checkpoints/model_epoch_{epoch+1}.pth")
+                self.save_model(epoch=epoch,
+                                global_step=global_step,
+                                path=model_path)
+                #print(f"Model saved in path: {model_path}")
 
         
         # Save the final model
@@ -242,6 +260,8 @@ class GANtrainer:
 
     # Save the model
     def save_model(self,
+                   epoch: int,
+                   global_step: int,
                    path: str) -> None:
         """Save the current model as the given file name
 
@@ -262,6 +282,8 @@ class GANtrainer:
         #full_path = os.path.join(save_dir, filename)
 
         torch.save({
+            'epoch': epoch,
+            'global_step': global_step,
             'model_D_state_dict': self.model_D.state_dict(),
             'model_G_state_dict': self.model_G.state_dict(),
             'optim_D_state_dict': self.optim_D.state_dict(),
@@ -270,46 +292,115 @@ class GANtrainer:
 
         print(f"Model saved to: {path}")
 
-    def synthesize(self,
-                    latent: torch.Tensor,
-                    noise: torch.Tensor=None,
-                    return_cp: bool=False) -> Tuple[torch.Tensor, torch.Tensor, torch.Tensor]:
-        """Synthesize shapes from the given latent code
+    # def synthesize(self,
+    #                 latent: torch.Tensor,
+    #                 noise: torch.Tensor=None,
+    #                 return_cp: bool=False) -> Tuple[torch.Tensor, torch.Tensor, torch.Tensor]:
+    #     """Synthesize shapes from the given latent code
+
+    #     Args:
+    #         latent (torch.Tensor): latent code to generate shapes
+    #         noise (torch.Tensor, optional): noise to generate shapes. Defaults to None.
+
+    #     Returns:
+    #         Tuple[torch.Tensor, torch.Tensor, torch.Tensor]: Returns the generated shapes, control points and weights.
+    #     """
+    #     # set generator to evaluation mode
+    #     self.model_G.eval()
+
+    #     # Disable gradient computation
+    #     with torch.inference_mode():
+    #         if isinstance(latent, int):
+    #             N = latent
+    #             latent = torch.FloatTensor(N, self.latent_dim).uniform_(*self.bound).to(self.device)
+    #             #print(f"Shape of the latent in 'isinstance' is not {latent.shape}")
+
+    #             noise = torch.FloatTensor(N, self.noise_dim).normal_(0, 0,5).to(self.device)
+    #             #print(f"Shape of the noise in 'isinstance' is {noise.shape}")
+    #         else:
+    #             N = latent.shape[0]
+    #             latent = torch.FloatTensor(latent).to(self.device)
+    #             #print(f"Shape of the latent in 'else' is {latent.shape}")
+    #             if noise is not None:
+    #                 noise = torch.FloatTensor(noise).to(self.device)
+    #                 #print(f"Shape of the noise in 'else noise not none' is {noise.shape}")
+    #             else:
+    #                 noise = torch.zeros(N, self.noise_dim).to(self.device)
+    #                 #print(f"Shape of the noise in 'else noise is none' is {noise.shape}")
+
+    #         # Generate fake samples
+    #         x_fake, p, w, _, _ = self.model_G(latent, noise)
+
+    #         if return_cp:
+    #             return x_fake, p, w
+    #         else:
+    #             return x_fake
+
+    # def save_checkpoint(self,
+    #                     epoch: int,
+    #                     global_step: int,
+    #                     path: str='checkpoints') -> None:
+    #     """Save the current model as the given file name
+
+    #     Args:
+    #         path (str, optional): path to save the model.
+    #     """
+    #     # Extract the directory path from the file path
+    #     directory = os.path.dirname(path)
+
+    #     # Check the directory exists if not create it
+    #     if not os.path.exists(directory):
+    #         os.makedirs(directory)
+    #         print(f"Created directory: {directory}")
+    #     else:
+    #         print(f"Directory already exists: {directory}")
+
+    #     checkpoint = {
+    #         'epoch': epoch,
+    #         'global_step': global_step,
+    #         'model_D_state_dict': self.model_D.state_dict(),
+    #         'model_G_state_dict': self.model_G.state_dict(),
+    #         'optim_D_state_dict': self.optim_D.state_dict(),
+    #         'optim_G_state_dict': self.optim_G.state_dict()
+    #     }
+    #     torch.save(checkpoint, f'{directory}/checkpoint_epoch_{epoch+1}.pth')
+
+
+    def load_checkpoint(self,
+                        checkpoint_path: str) -> tuple[int, int]:
+        """Load the model from the given file name
 
         Args:
-            latent (torch.Tensor): latent code to generate shapes
-            noise (torch.Tensor, optional): noise to generate shapes. Defaults to None.
+            path (str, optional): path to load the model.
+        """
+        checkpoint = torch.load(checkpoint_path)
+
+        self.model_D.load_state_dict(checkpoint['model_D_state_dict'])
+        self.model_G.load_state_dict(checkpoint['model_G_state_dict'])
+        self.optim_D.load_state_dict(checkpoint['optim_D_state_dict'])
+        self.optim_G.load_state_dict(checkpoint['optim_G_state_dict'])
+        epoch = checkpoint['epoch']
+        global_step = checkpoint['global_step']
+
+        return epoch, global_step
+    
+    def find_last_checkpoint(self,
+                             checkpoint_dir: str) -> str:
+        """Find the last checkpoint in the given directory
+
+        Args:
+            checkpoint_dir (str): path to the directory to find the last checkpoint.
 
         Returns:
-            Tuple[torch.Tensor, torch.Tensor, torch.Tensor]: Returns the generated shapes, control points and weights.
+            str: path to the last checkpoint.
         """
-        # set generator to evaluation mode
-        self.model_G.eval()
+        
+        checkpoints = glob.glob(f'{checkpoint_dir}/model_epoch_*.pth')
+        if not checkpoints:
+            print(f"No checkpoints found in directory: {checkpoint_dir}")
+            return None
+        
+        latest_checkpoint = max(checkpoints, key=lambda x: int(x.split('_')[-1].split('.')[0]))
+        print(f'latest checkpoint: {latest_checkpoint}')
 
-        # Disable gradient computation
-        with torch.inference_mode():
-            if isinstance(latent, int):
-                N = latent
-                latent = torch.FloatTensor(N, self.latent_dim).uniform_(*self.bound).to(self.device)
-                #print(f"Shape of the latent in 'isinstance' is not {latent.shape}")
-
-                noise = torch.FloatTensor(N, self.noise_dim).normal_(0, 0,5).to(self.device)
-                #print(f"Shape of the noise in 'isinstance' is {noise.shape}")
-            else:
-                N = latent.shape[0]
-                latent = torch.FloatTensor(latent).to(self.device)
-                #print(f"Shape of the latent in 'else' is {latent.shape}")
-                if noise is not None:
-                    noise = torch.FloatTensor(noise).to(self.device)
-                    #print(f"Shape of the noise in 'else noise not none' is {noise.shape}")
-                else:
-                    noise = torch.zeros(N, self.noise_dim).to(self.device)
-                    #print(f"Shape of the noise in 'else noise is none' is {noise.shape}")
-
-            # Generate fake samples
-            x_fake, p, w, _, _ = self.model_G(latent, noise)
-
-            if return_cp:
-                return x_fake, p, w
-            else:
-                return x_fake
+        return latest_checkpoint

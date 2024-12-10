@@ -127,7 +127,7 @@ if __name__ == "__main__":
         print("Evaluating the model.......")
 
         # Finding the latest saved model
-        model_files = glob.glob(f'{directory}/model_epoch_*.pth')
+        model_files = glob.glob(f'{directory}/checkpoints/model_epoch_*.pth')
         if not model_files:
             raise FileNotFoundError(f"No saved models found in {directory}")
         
@@ -145,7 +145,7 @@ if __name__ == "__main__":
     # Plot synthesized shapes:
     print("Plotting synthesized shapes.......")
     
-    fname = '{}/synthesized'.format(directory)
+    fname = f'{directory}/synthesized'#.format(directory)
    
     model_G.plot_synthesized_Airfoils(batch_size=BATCH_SIZE,
                                       fname=fname,
