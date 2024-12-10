@@ -1,4 +1,4 @@
 trained_gan/*
 __pycache__/*
 bezierGan/__pycache__/*
-./nohup.out
+nohup.out
