@@ -18,4 +18,7 @@ This is result without any regularization.
 
 ## Synthesized samples after training 100 steps and with weight and end point regularization
 
-![regularized_ samples](./synthesized_airfoils_100.svg)
+![regularized_samples](./synthesized_airfoils_100.svg)
+
+## Syntehsized samples of latent space 5 and noise dim 20 after 100 iterations
+![latent_5_samples](synthesized_airfoils_5_20_100.svg)
