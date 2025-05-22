@@ -7,7 +7,7 @@ import os
 import matplotlib.pyplot as plt
 from matplotlib import cm
 
-class Airfoil(Dataset):
+class hydFoil(Dataset):
     def __init__(self, 
                  data_dir: str,
                  file_name: str) -> None:
@@ -39,7 +39,7 @@ class Airfoil(Dataset):
     
         return torch.tensor(self.data[idx], dtype=torch.float32)
     
-    def plot_airfoils(self, scale=0.8, num_samples=36) -> None:
+    def plot_hydFoils(self, scale=0.8, num_samples=36) -> None:
         """
         Plot random samples in the dataset
         """
@@ -57,9 +57,9 @@ class Airfoil(Dataset):
             row = i // grid_size
             col = i % grid_size
 
-            airfoil = self[idx].numpy()
+            hydfoil = self[idx].numpy()
 
-            x, y = airfoil[:, 0], airfoil[:, 1]
+            x, y = hydfoil[:, 0], hydfoil[:, 1]
 
             axs[row, col].plot(x, y, '-b', linewidth=0.8)
             axs[row, col].scatter(x, y, s=1, c='r')
@@ -70,5 +70,5 @@ class Airfoil(Dataset):
 
         plt.tight_layout()
         #plt.show()
-        plt.savefig("./data/airfoil_samples.svg", dpi=600)
+        plt.savefig("./hydFoil_data/hydfoil_samples.svg", dpi=600)
         plt.close()

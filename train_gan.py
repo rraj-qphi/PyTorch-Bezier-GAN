@@ -5,8 +5,8 @@ import matplotlib.pyplot as plt
 from timeit import default_timer as timer
 import os
 
-from bezierGan.gan import *
-from bezierGan.train import *
+from hydFoilGAN.gan import *
+from hydFoilGAN.train import *
 from utils import *
 #from plot_samples import *
 from data_setup import create_dataloader
@@ -28,40 +28,20 @@ if __name__ == "__main__":
     args = parser.parse_args()
     assert args.mode in ['train', 'evaluate']
 
-    # load data
-    #data_fname = './data/airfoil_interp.npy'
-    #X = np.load(data_fname)
 
-    # Visualize the data
-    #print("Plotting training samples.......")
-    #samples = X[np.random.choice(range(X.shape[0]), size=36)]
-    # to plot just 1 sample
-    #samples = X[np.random.choice(range(X.shape[0]), size=1)]
-
-    # #plot_samples(Z=None,
-    #              X=samples,
-    #              scale=1.0,
-    #              points_per_axis=None,
-    #              scatter=False,
-    #              symm_axis=None,
-    #              lw=1.2,
-    #              alpha=0.7,
-    #              c='k',
-    #              fname='./data/samples')
-    #print("Training samples plotted as svg.......")
     set_seeds()
 
     # Hyperparameters
     LATENT_DIM = args.latent
     NOISE_DIM = args.noise
-    N_POINTS = 192
+    N_POINTS = 200
     BEZIER_DEGREE = 31
     BATCH_SIZE = 32
     LR = 0.0001
 
     # create training dataloader
-    data_loader, X_shape = create_dataloader(data_dir='data', 
-                                             file_name='airfoil_interp.npy',
+    data_loader, X_shape = create_dataloader(data_dir='hydFoil_data', 
+                                             file_name='preprocessed_hydFoils.npy',
                                              batch_size=BATCH_SIZE)
 
     #len(data_loader), type(X_shape)
@@ -106,8 +86,8 @@ if __name__ == "__main__":
     if args.mode == 'train':
         print("Training the model.......")
         # create training dataloader
-        data_loader, X_shape = create_dataloader(data_dir='data',
-                                                 file_name='airfoil_interp.npy',
+        data_loader, X_shape = create_dataloader(data_dir='hydFoil_data',
+                                                 file_name='preprocessed_hydFoils.npy',
                                                  batch_size=BATCH_SIZE)
 
         #len(data_loader), type(X_shape)
@@ -147,7 +127,7 @@ if __name__ == "__main__":
     
     fname = f'{directory}/synthesized'#.format(directory)
    
-    model_G.plot_synthesized_Airfoils(batch_size=BATCH_SIZE,
+    model_G.plot_synthesized_hydFoils(batch_size=BATCH_SIZE,
                                       fname=fname,
                                       epoch=NUM_EPOCHS)
 

@@ -179,7 +179,7 @@ class GANtrainer:
               epochs: int=10,
               save_interval: int=5,
               directory: str='.') -> Dict[str, List[float]]:
-        """Train function to train a Bezier GAN to generate fake Airfoils
+        """Train function to train a hydFoilGAN to generate latent oriented hydFoils
 
         Args:
             epochs (int, optional): number of epochs over the whole training set. Defaults to NUM_EPOCHS.
@@ -228,7 +228,7 @@ class GANtrainer:
             if global_step % 5 == 0:
                 print(f"Epoch {epoch+1}/{epochs}, D_loss: {D_loss:.4f}, G_loss: {G_loss:.4f}")
                 print(f'Writing the Epoch_{epoch+1} to Writer...')
-                plot_samples.log_airfoil_images(writer=writer,
+                plot_samples.log_hydFoil_images(writer=writer,
                                                 generator=self.model_G,
                                                 latent_dim=self.latent_dim,
                                                 noise_dim=self.noise_dim,

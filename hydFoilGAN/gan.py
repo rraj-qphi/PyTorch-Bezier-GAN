@@ -12,7 +12,7 @@ import matplotlib
 matplotlib.use('Agg')
 import matplotlib.pyplot as plt
 
-from bezierGan.bezier import *
+from bezier import *
 import io
 import os
 
@@ -282,7 +282,7 @@ class Generator(nn.Module):
     #         #depth_cpw,
     # ):
     #     return x.view(-1, self.dim_cpw, 3, self.depth_cpw)
-    def plot_synthesized_Airfoils(self,
+    def plot_synthesized_hydFoils(self,
                                   batch_size,
                                   fname,
                                   epoch,
@@ -348,7 +348,7 @@ class Generator(nn.Module):
         os.makedirs(fname, exist_ok=True)
 
         # create the full path for the output file
-        output_filename = os.path.join(fname, f'synthesized_airfoils_{epoch}.svg')
+        output_filename = os.path.join(fname, f'synthesized_hydFoils_{epoch}.svg')
 
         # Save the figure to a BytersIP object
         buf = io.BytesIO()
@@ -359,7 +359,6 @@ class Generator(nn.Module):
         with open(output_filename, 'wb') as f:
             f.write(buf.getvalue())
 
-        #plt.savefig('synthesized_airfoils.svg', dpi=600)
         plt.close()
         print(f'Figure saved to {output_filename}')
 

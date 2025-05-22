@@ -1,5 +1,5 @@
 '''
-Loss function constraints for Airfoils
+Loss function constraints for hydFoils
 '''
 
 import torch

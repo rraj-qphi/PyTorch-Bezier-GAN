@@ -9,7 +9,7 @@ import os
 from torch.utils.data import DataLoader
 import torch
 
-from Airfoil import Airfoil
+from hydFoil import hydFoil
 
 
 # BATCH_SIZE = 256
@@ -38,12 +38,12 @@ def create_dataloader(data_dir: str,
                                                  batch_size=32,
                                                  num_workers=4)
     """
-    train_dataset = Airfoil(data_dir=data_dir,
+    train_dataset = hydFoil(data_dir=data_dir,
                             file_name=file_name)
     
-    #print("--------Writing the Airfoil samples-------------")
-    #train_dataset.plot_airfoils()
-    #print("--------Done Writing the Airfoil samples-------------")
+    #print("--------Writing the hydFoil samples-------------")
+    #train_dataset.plot_hydFoils()
+    #print("--------Done Writing the hydFoil samples-------------")
     
     #print("---------Printing data loader----------------")
     #print(train_dataset)

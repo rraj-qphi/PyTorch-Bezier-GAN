@@ -15,7 +15,7 @@ import io
 from PIL import Image
 from torchvision.transforms import ToTensor
 
-from .bezier import rational_bezier_curve
+from bezier import rational_bezier_curve
 
 
 
@@ -144,7 +144,7 @@ from .bezier import rational_bezier_curve
 #     plot_samples(Z, X, scale, points_per_axis, scatter, symm_axis, fname, **kwargs)
 
 
-def log_airfoil_images(writer: torch.utils.tensorboard,
+def log_hydFoil_images(writer: torch.utils.tensorboard,
                        generator: torch.nn.Module,
                        latent_dim: int,
                        noise_dim: int,
@@ -153,7 +153,7 @@ def log_airfoil_images(writer: torch.utils.tensorboard,
                        num_images: int=36,
                        bound: tuple=(0, 1)) -> None:
     """
-    Logs synthesized airfoil images to TensorBoard.
+    Logs synthesized hydFoil images to TensorBoard.
 
     Args:
     - writer (torch.utils.tensorboard): TensorBoard writer
@@ -218,6 +218,6 @@ def log_airfoil_images(writer: torch.utils.tensorboard,
     image = ToTensor()(image)
 
     # Log image to TensorBoard
-    writer.add_image('Generated Airfoils', image, global_step)
+    writer.add_image('Generated HydroFoils', image, global_step)
 
     plt.close()
