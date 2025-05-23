@@ -15,7 +15,7 @@ import io
 from PIL import Image
 from torchvision.transforms import ToTensor
 
-from bezier import rational_bezier_curve
+from .bezier import rational_bezier_curve
 
 
 
@@ -188,7 +188,9 @@ def log_hydFoil_images(writer: torch.utils.tensorboard,
         col = i % grid_size
 
         # Generate points for the airfoil curves
-        curve_points = np.array([rational_bezier_curve(t, dp[i, :, :], w[i, :, :]) for t in t_values])
+        curve_points = np.array([
+            rational_bezier_curve(t, cp[i], w[i]) for t in t_values
+            ])
 
         # appending first point to the end point
         curve_points = np.vstack([curve_points, curve_points[0]])

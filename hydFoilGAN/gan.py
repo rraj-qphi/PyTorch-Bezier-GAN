@@ -12,7 +12,7 @@ import matplotlib
 matplotlib.use('Agg')
 import matplotlib.pyplot as plt
 
-from bezier import *
+from .bezier import *
 import io
 import os
 
@@ -49,7 +49,7 @@ class Discriminator(nn.Module):
         
         self.flatten = nn.Sequential(
             nn.Flatten(),
-            nn.Linear(self.depth*32 * 2 * 192, 1024),   # check size here again. size will vary due to flatten
+            nn.Linear(self.depth*32 * 2 * 200, 1024),   # check size here again. size will vary due to flatten
             nn.BatchNorm1d(1024, momentum=0.9),
             nn.LeakyReLU(negative_slope=0.2)
         )
@@ -116,7 +116,7 @@ class Generator(nn.Module):
     def __init__(self,
                  latent_dim: int,
                  noise_dim: int,
-                 n_points: int=192,
+                 n_points: int=200,
                  bezier_degree: int=31,
                  bounds: int | Tuple=(0.0, 1.0),
                  kernel_size: int | Tuple=(4, 3),

@@ -106,13 +106,13 @@ class GANtrainer:
             noise = torch.FloatTensor(batch_size, self.noise_dim).normal_(0, 0.5).to(self.device)
             #print(f"noise shape is {noise.shape}")
             # Generate fake airfoils
-            fake_airfoils, cp, w, ub, db = self.model_G(y_latent, noise)
+            fake_hydfoils, cp, w, ub, db = self.model_G(y_latent, noise)
 
             # Train discriminator
             self.optim_D.zero_grad()
             d_real, _ = self.model_D(real_data)
             #print(f"d_real shape is {d_real.shape}")
-            d_fake, q_fake = self.model_D(fake_airfoils.detach())
+            d_fake, q_fake = self.model_D(fake_hydfoils.detach())
             #print(f"d_fake shape is {d_fake.shape}")
             #print(f"q_fake shape is {q_fake.shape}")
             d_loss_real = self.loss_fn(d_real, real_labels)
@@ -126,7 +126,7 @@ class GANtrainer:
 
             # Train Generator
             self.optim_G.zero_grad()
-            d_fake, q_fake = self.model_D(fake_airfoils)
+            d_fake, q_fake = self.model_D(fake_hydfoils)
             g_loss = self.loss_fn(d_fake, real_labels)
 
             # Regularization losses
@@ -273,7 +273,7 @@ class GANtrainer:
 
         # check if the directory exists if not create it
         if not os.path.exists(directory):
-            os.makedirs(path)
+            os.makedirs(directory)
             print(f"Created directory: {directory}")
         else:
             print(f"Directory already exists: {directory}")
