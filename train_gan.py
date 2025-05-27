@@ -36,7 +36,7 @@ if __name__ == "__main__":
     NOISE_DIM = args.noise
     N_POINTS = 200
     BEZIER_DEGREE = 31
-    BATCH_SIZE = 32
+    BATCH_SIZE = 8
     LR = 0.0001
 
     # create training dataloader
@@ -63,8 +63,8 @@ if __name__ == "__main__":
         
     #optimizers
     optim_D = torch.optim.Adam(params=model_D.parameters(),
-                               lr=LR * 1.5,
-                               betas=(0.5, 0.999))
+                               lr=LR,#* 1.5,
+                               betas=(0.0, 0.9))
     optim_G = torch.optim.Adam(params=model_G.parameters(),
                                lr=LR,
                                betas=(0.5, 0.999))

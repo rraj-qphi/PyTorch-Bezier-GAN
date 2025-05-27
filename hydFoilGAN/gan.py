@@ -72,10 +72,10 @@ class Discriminator(nn.Module):
         #print(f"size of x is {x.shape}")
         
         x = self.flatten(self.disc(x))
-        #print(f"size of flattened X is {x.shape}")
+        #print(f"size of flattened X in line 75 is {x.shape}")
         
         d = self.linear(x)
-        #print(f"size of d is {d.shape}")
+        #print(f"size of d in line 78 is {d.shape}")
 
         q = self.q(x)
         #print(f"size of q is {q.shape}")

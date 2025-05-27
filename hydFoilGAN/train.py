@@ -63,20 +63,22 @@ class GANtrainer:
                    writer: torch.utils.tensorboard.SummaryWriter,
                    global_step: int=1) -> tuple[float, float]:
         """
-        Trains the discriminator and generator for one epoch.
+        WGAN-GP train step: Trains the Critic (D) and generator (G) for one epoch.
 
         Returns:
-            List[float, float]: Returns the average discriminator loss and generator loss for the epoch.
+            Tuple[float, float]: Returns the average critic loss and generator loss for the epoch.
         """
 
-        # Put the discriminator and generator model in train mode
+        # Put the critic and generator model in train mode
         self.model_D.train()
         self.model_G.train()
 
         # EPSILON: a small constant to avoid devision by 0
         EPSILON = 1e-8
+        lambda_gp = 10 # gradient penalty weights
+        critic_iters = 5 # number of critic updates per generator update
 
-        # Setup discriminator and generator losses
+        # Setup critic and generator losses
         disc_loss, gen_loss = 0, 0
 
         # Loop through dataloader data batches
@@ -87,8 +89,8 @@ class GANtrainer:
             #### New code according to beziergan
             #-------------------------------------------------------#
             # send data to target device
-            real_data = data.to(self.device) # [batch_size, 192, 2]
-            real_data = real_data.unsqueeze(1) # [batch_size, 1, 192, 2]
+            real_data = data.to(self.device) # [batch_size, 200, 2]
+            real_data = real_data.unsqueeze(1) # [batch_size, 1, 200, 2]
             #print(f"real_data shape is {real_data.shape}")
 
             # batch size
@@ -105,29 +107,71 @@ class GANtrainer:
             # noise : random noise, sampled from Gaussian distri. with mean 0 and std 0.5
             noise = torch.FloatTensor(batch_size, self.noise_dim).normal_(0, 0.5).to(self.device)
             #print(f"noise shape is {noise.shape}")
-            # Generate fake airfoils
-            fake_hydfoils, cp, w, ub, db = self.model_G(y_latent, noise)
 
-            # Train discriminator
-            self.optim_D.zero_grad()
-            d_real, _ = self.model_D(real_data)
-            #print(f"d_real shape is {d_real.shape}")
-            d_fake, q_fake = self.model_D(fake_hydfoils.detach())
-            #print(f"d_fake shape is {d_fake.shape}")
-            #print(f"q_fake shape is {q_fake.shape}")
-            d_loss_real = self.loss_fn(d_real, real_labels)
-            d_loss_fake = self.loss_fn(d_fake, fake_labels)
+            # =========================================================
+            # Train Critic (Discriminator)
+            # =========================================================
+            for _ in range(critic_iters):
+                # Generate fake airfoils
+                fake_hydfoils, cp, w, ub, db = self.model_G(y_latent, noise)
 
-            y_latent_expanded = y_latent.unsqueeze(1).expand(-1, 2, -1)
-            q_loss = self.loss_fn(q_fake, y_latent_expanded)
-            d_loss = d_loss_real + d_loss_fake + q_loss
-            d_loss.backward()
-            self.optim_D.step()
+                # Train discriminator
+                self.optim_D.zero_grad()
+                d_real, _ = self.model_D(real_data)
+                #print(f"d_real shape is {d_real.shape}")
+                d_fake, q_fake = self.model_D(fake_hydfoils.detach())
+                #print(f"d_fake shape is {d_fake.shape}")
+                #print(f"q_fake shape is {q_fake.shape}")
+                #d_loss_real = self.loss_fn(d_real, real_labels)
+                #d_loss_fake = self.loss_fn(d_fake, fake_labels)
+                
+                # WGAN loss: maximise (D_real - D_fake)
+                d_loss = -torch.mean(d_real) + torch.mean(d_fake)
 
+                # Gradient penalty terms
+                alpha = torch.rand(batch_size, 1, 1, 1).to(self.device)
+                interpolates = alpha * real_data + (1 - alpha) * fake_hydfoils.detach()
+                interpolates.requires_grad_(True)
+
+                #print(f"interpolates shape is {interpolates.shape}")
+
+                d_interpolates, _ = self.model_D(interpolates)
+                #print(f"d_interpolates shape is {d_interpolates.shape}")
+
+                gradients = torch.autograd.grad(
+                    outputs=d_interpolates,
+                    inputs=interpolates,
+                    grad_outputs=torch.ones_like(d_interpolates),
+                    create_graph=True,
+                    retain_graph=True,
+                    only_inputs=True
+                )[0]
+
+                gradients = gradients.view(batch_size, -1)
+                grad_norm = gradients.norm(2, dim=1)
+                gradient_penalty = lambda_gp * ((grad_norm - 1) ** 2).mean()
+
+                total_d_loss = d_loss + gradient_penalty
+                total_d_loss.backward()
+                self.optim_D.step()
+
+            # y_latent_expanded = y_latent.unsqueeze(1).expand(-1, 2, -1)
+            # q_loss = self.loss_fn(q_fake, y_latent_expanded)
+            # d_loss = d_loss_real + d_loss_fake + q_loss
+            # d_loss.backward()
+            # self.optim_D.step()
+
+            # =========================================================
             # Train Generator
+            # =========================================================
+        
             self.optim_G.zero_grad()
+
+            # generate fake hydfoil
+            fake_hydfoils, cp, w, ub, db = self.model_G(y_latent, noise)
             d_fake, q_fake = self.model_D(fake_hydfoils)
-            g_loss = self.loss_fn(d_fake, real_labels)
+
+            g_loss = -torch.mean(d_fake)#, real_labels)
 
             # Regularization losses
             r_w_loss = torch.mean(w[:, 1:-1])
@@ -159,16 +203,16 @@ class GANtrainer:
             self.optim_G.step()
 
             # Write the informations to Tensorboard summarywriter
-            writer.add_scalar('D_loss_for_real', d_loss_real.item(), global_step=global_step)
-            writer.add_scalar('D_loss_for_fake', d_loss_fake.item(), global_step=global_step)
-            writer.add_scalar('G_loss', g_loss.item(), global_step=global_step)
+            #writer.add_scalar('D_loss_for_real', d_loss_real.item(), global_step=global_step)
+            writer.add_scalar('Critic_loss', total_d_loss.item(), global_step=global_step)
+            writer.add_scalar('Generator_loss', g_loss.item(), global_step=global_step)
             writer.add_scalar('Q_loss', q_loss.item(), global_step=global_step)
             #writer.add_scalar('R_loss', r_loss.mean().item(), global_step=global_step)
             #writer.add_scalar('Closure_loss', closure_loss.item(), global_step=global_step)
 
 
             # Add the running losses to the total losses
-            disc_loss += d_loss.item()
+            disc_loss += total_d_loss.item()
             gen_loss += g_total_loss.mean().item()
 
         return (disc_loss, gen_loss)
